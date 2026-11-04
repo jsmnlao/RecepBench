@@ -9,3 +9,23 @@ dist/
 *.egg-info/
 .DS_Store
 
+# trained adapters
+ckpt/
+
+# secrets (API keys, HF tokens)
+.env
+
+# python
+__pycache__/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# cluster job logs
+slurm-*.out
+
+# personal Claude Code settings (shared .claude/settings.json stays tracked)
+.claude/settings.local.json
+
+# macOS
+.DS_Store
