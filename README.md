@@ -1,21 +1,37 @@
 # RecepBench
 
-A DPO training pipeline that accepts an external SFT checkpoint or LoRA adapter.
-The same experiment runs on Apple MPS, one CUDA GPU, or single-node multi-GPU DDP.
+CSCI 566 project: HIPAA-aware clinic receptionist LLMs, comparing a base model,
+LoRA SFT, and DPO. See `CSCI_566_Proposal.pdf`.
+
+Training entry points:
+
+- `sft/train_sft.py`: supervised fine-tuning on reference replies.
+- `DPO.py`: one-file preference training using the official
+  [TRL DPOTrainer](https://huggingface.co/docs/trl/en/dpo_trainer).
 
 ## Setup
 
+Run commands from the repository root, using Python 3.11–3.13:
+
 ```bash
+pip install -r requirements.txt
+# Or use the locked environment, including verification tools:
 uv sync --locked --python 3.11
-uv run recepbench --help
 ```
 
-The lockfile fixes TRL 1.16.0 and the compatible training stack. Install separately
-on macOS and Linux; a Mac virtual environment is not portable to a GPU cluster.
-CUDA machines need a working NVIDIA driver and CUDA-enabled PyTorch. No CUDA-only
-extensions, quantization packages, or external scoring services are required.
+TRL is pinned to 1.16.0 in both dependency declarations. The script uses the
+unmodified `DPOTrainer`; TRL handles the objective, reference policy, tokenization,
+evaluation, and checkpoints. There is no custom Trainer or YAML configuration layer.
 
-## Preference data
+## SFT
+
+See [sft/README.md](sft/README.md). SFT produces a LoRA adapter and its tokenizer:
+
+```bash
+python sft/train_sft.py --data data/sft.jsonl --out ckpt/sft-lora
+```
+
+## DPO
 
 Use one conversational preference pair per JSONL line:
 
@@ -23,150 +39,113 @@ Use one conversational preference pair per JSONL line:
 {"prompt":[{"role":"user","content":"What is 2 + 2?"}],"chosen":[{"role":"assistant","content":"4"}],"rejected":[{"role":"assistant","content":"5"}]}
 ```
 
-`prompt` can contain system, user, and assistant history and must end with a user
-message. Each completion contains one assistant message. This first version
-supports text, without tool calls or multimodal content.
+`prompt` may include system/user/assistant history and must end with a user
+message. Each completion contains one assistant message. Only text is supported.
+Extra metadata is ignored, identical pairs are deduplicated, and contradictory
+labels are rejected with line numbers. Keep benchmark scenarios out of training.
+
+Continue the current SFT adapter at `ckpt/sft-lora`, using the base model recorded
+in its adapter config and the tokenizer exported by SFT:
 
 ```bash
-uv run recepbench dpo validate --data data/example_preferences.jsonl
+python DPO.py --data data/dpo.jsonl --out ckpt/dpo-lora
 ```
 
-Validation needs no model and reports malformed rows with line numbers. Identical
-rows are deduplicated; reversed labels for the same pair are rejected. The included
-ten pairs are **synthetic smoke-test examples**, not a task training dataset.
+To use another SFT run, pass `--adapter /path/to/your/sft-adapter`. The local
+directory must contain `adapter_config.json` and adapter weights. A missing
+adapter stops the run before model loading. DPO always continues these existing
+SFT weights, retaining their LoRA configuration and using their initial values
+as TRL's frozen reference.
 
-## Train with your future SFT output
+The tokenizer defaults to the SFT adapter directory. If it is stored separately,
+provide `--tokenizer /path/to/sft-tokenizer` from that same SFT run. Training and
+inference must use the same chat template.
 
-Edit `configs/experiment.yaml`:
-
-```yaml
-model:
-  source: /absolute/path/to/sft-checkpoint
-  kind: full
-```
-
-For an existing LoRA adapter:
-
-```yaml
-model:
-  source: /absolute/path/to/sft-adapter
-  kind: adapter
-  base_source: /absolute/path/to/base-model
-  tokenizer_source: /absolute/path/to/sft-tokenizer
-```
-
-`base_source` can be omitted when the adapter correctly identifies its base model.
-`tokenizer_source` defaults to the checkpoint tokenizer, then the base tokenizer.
-The tokenizer must include the correct SFT chat template; the pipeline does not
-guess it. `revision`, `base_revision`, and `tokenizer_revision` can pin Hub inputs.
-Existing adapters retain their own LoRA architecture; the `lora` section only
-configures a newly added adapter for a full checkpoint.
-
-Paths in an experiment are relative to the YAML file, with environment-variable
-expansion. The CLI `--output-dir` override is relative to the current directory.
-Set `data.train_file` and optionally `data.validation_file` to your actual data.
-Without an explicit validation file, prompts are grouped before a seeded split.
-Pairs exceeding the configured total token length are excluded and counted, not
-silently truncated. Extra metadata columns are not passed to the model.
+By default, 10% of distinct prompts are held out with seed 42. All pairs for the
+same prompt remain together. To provide a separate validation file:
 
 ```bash
-uv run recepbench dpo train --config configs/experiment.yaml --profile mps
-uv run recepbench dpo evaluate --run-dir artifacts/dpo --profile mps
+python DPO.py --data data/dpo.jsonl --validation-data data/dpo_validation.jsonl --adapter ckpt/sft-lora --out ckpt/dpo-lora
 ```
 
-MPS uses FP32. To try a public small model before SFT is ready:
+Explicit splits must have no overlapping prompts. Pairs exceeding `--max-length`
+are excluded and counted before training, preserving both complete answers.
+
+| Flag | Default |
+|---|---|
+| `--adapter` | `ckpt/sft-lora` |
+| `--epochs` | `1` |
+| `--lr` | `1e-5` |
+| `--beta` | `0.1` |
+| `--max-length` | `4096` tokens for prompt + completion |
+| `--batch-size` | `1` pair per device per microbatch |
+| `--grad-accum` | `8` |
+| `--validation-fraction` | `0.1` |
+| `--seed` | `42` |
+| `--device` | `auto`: CUDA, then MPS, then CPU |
+| `--precision` | BF16 on supported CUDA GPUs; FP32 otherwise |
+
+The existing SFT adapter supplies the LoRA rank, alpha, dropout, and target modules.
+The loss is standard sigmoid DPO. Gradient checkpointing is enabled, validation
+batch size is 1, and weights load explicitly in the selected precision.
+The effective batch is `batch-size × grad-accum × worker count`.
+
+For single-node multi-GPU training, let Accelerate launch the same script:
 
 ```bash
-# Downloads Qwen2.5-0.5B-Instruct the first time; runs two optimizer steps.
-uv run recepbench dpo train --config configs/smoke.yaml --profile mps
+accelerate launch --multi_gpu --num_processes 4 --mixed_precision bf16 DPO.py --data data/dpo.jsonl --adapter ckpt/sft-lora --device cuda --precision bf16 --grad-accum 2 --out ckpt/dpo-lora
 ```
 
-## Switch to a GPU cluster
+This example preserves the single-GPU effective batch of 8. Each GPU holds the
+full base model. CUDA/DDP must be verified on the target cluster.
 
-The launcher runs on a single allocated Linux node. The scheduler is responsible
-for reserving GPUs and setting their visibility; this project does not submit jobs
-or implement multi-node rendezvous yet.
+The output directory contains the final policy adapter, tokenizer, train/eval
+metrics, Trainer state, and up to two epoch checkpoints. TRL also saves its frozen
+`ref/` adapter. Reload the policy explicitly with
+`PeftModel.from_pretrained(base_model, output_dir)`; the base model is still required.
+The final export is the last trained policy. Validation reports preference metrics,
+not generated-answer quality. Nonempty output directories are rejected.
 
-```bash
-# Review the exact Accelerate command without requiring a GPU or loading a model.
-uv run recepbench dpo launch --config configs/experiment.yaml \
-  --profile cuda-ddp --num-processes 4 --dry-run
+Every run compares the policy and reference against the actual input SFT weights
+before training. After training, it verifies that the reference still matches SFT
+and the policy has changed. Results are printed and saved to `sft_dpo_check.json`:
 
-# A single CUDA GPU:
-uv run recepbench dpo train --config configs/experiment.yaml --profile cuda-single
+- `sft_adapter`: absolute path to the actual SFT input.
+- `sft_weights_sha256`: fingerprint of its adapter tensors, normalized to FP32.
+- `policy_starts_from_sft` and `reference_starts_from_sft`: must both be `true`.
+- `reference_unchanged` and `policy_updated`: must both be `true`.
 
-# Invoke once per allocated node/job, not once per GPU:
-uv run recepbench dpo launch --config configs/experiment.yaml \
-  --profile cuda-ddp --num-processes 4
-```
+A failed check stops the run. The report remains available for post-training
+failures. Adapter fingerprints compare values after FP32 normalization so PEFT's
+dtype upcasting does not create a false mismatch.
 
-CUDA profiles default to BF16. Use `--precision fp32` when the hardware does not
-support BF16. `--per-device-batch-size` adjusts memory use without changing the
-experiment's effective batch size. Precision is passed consistently to both the
-launcher and Trainer.
-
-```text
-global_batch_size = pairs_per_GPU × GPU_count × gradient_accumulation_steps
-```
-
-With the default effective batch of 8 pairs, batch 1 uses accumulation 8 on one
-device, 2 on four GPUs, and 1 on eight GPUs. Non-divisible configurations fail
-before model loading. DDP replicates the base model on each GPU; its weights must
-fit on each GPU. FSDP/DeepSpeed and multi-node execution are future extensions.
-
-## Outputs and restarting
-
-Each run stores:
-
-- `final/`: policy adapter and tokenizer; the base checkpoint remains an external dependency.
-- `reference/`: the immutable initial adapter, including the initial SFT adapter when provided.
-- `train.jsonl`, `validation.jsonl`: the exact retained split.
-- `initial_metrics.json`, `metrics.json`: initial/final validation loss, pair count,
-  implicit reward accuracy, margin, and chosen/rejected rewards.
-- `manifest.json`: resolved experiment/runtime, source revisions or local content
-  fingerprints, data fingerprints, package versions, topology, and completion status.
-- `checkpoint-N/`: policy plus optimizer, scheduler, RNG, and Trainer state.
-
-Evaluation counts every validation pair once, including uneven distributed splits.
-It measures held-out preference behavior, not generated-answer quality. The initial
-loss should be approximately `log(2)` when policy and reference match; strict
-reward accuracy is zero for ties.
-
-```bash
-# Exact continuation: original configuration, device profile, and world size.
-uv run recepbench dpo train --config configs/experiment.yaml --profile mps \
-  --resume artifacts/dpo/checkpoint-50
-
-# Move weights to another environment, reset optimizer, preserve the original reference.
-uv run recepbench dpo train --config configs/experiment.yaml --profile cuda-single \
-  --output-dir artifacts/cuda-continuation --init-from-run artifacts/dpo
-```
-
-For DDP resume/warm start, pass the same options through `dpo launch`.
-An existing output directory is protected from accidental overwrite. Keep the
-referenced base checkpoint accessible and unchanged. Hub inputs are pinned to
-resolved commits; local sources are checked using content fingerprints. Independent
-evaluation uses the saved tokenizer and split rather than mutable source data.
+The simplified script starts fresh runs. Custom resume, cross-run warm starts,
+independent reevaluation, manifests, and the old CLI are retained only in the local
+backup. Checkpoint files are native Trainer outputs, not a promise of supported
+resume through this script. Nothing is uploaded to the Hub automatically.
 
 ## Verification
 
 ```bash
-# Offline tiny-model tests; no pretrained model download.
-uv run pytest -q -m "not distributed and not mps"
-uv run pytest -q -m mps
-
-# Two CPU/Gloo workers test the distributed path on a host allowing local sockets.
-uv run pytest -q -m distributed
-uv run ruff check src tests
+uv run pytest -q
+uv run ruff check DPO.py tests
 ```
 
-The tests cover SFT adapter inputs, fixed references, adapter updates, reload,
-checkpoint resume, cross-run warm starts, and evaluation with an uneven pair count.
-Actual CUDA/BF16 behavior must also be verified on the target cluster.
+Tests execute the existing SFT script on a tiny local model with CPU runtime
+overrides, then pass its actual trained adapter to DPO. They cover both the default
+adapter path and an explicit path, verify the saved checks, and confirm that an
+injected reference-weight change is rejected. No model downloads are needed. The included
+`data/example_preferences.jsonl` is synthetic smoke data, not benchmark training data.
 
-See [architecture notes](docs/architecture.md) for subsystem boundaries.
+## Local backup
+
+The previous modular DPO implementation, tests, configs, documentation, and
+pre-change dependency files are under `.local-backups/dpo-before-single-file-*/`.
+The backup preserves existing working-tree edits and includes SHA-256 checksums.
+`.local-backups/` is gitignored and must stay local. Existing Git history is unchanged.
 
 ## Course Information
+
 **Course:** CSCI 566 - Deep Learning and Its Applications
 
 **Instructor:** Professor Yue Zhao

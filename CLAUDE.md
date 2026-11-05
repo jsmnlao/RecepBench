@@ -1,24 +1,26 @@
 # RecepBench
 
-CSCI 566 project: a benchmark for HIPAA-aware clinic receptionist LLMs, plus an alignment study comparing training
-methods on one 7B model. See `CSCI_566_Proposal.pdf`.
+CSCI 566 project: a benchmark for HIPAA-aware clinic receptionist LLMs and an
+alignment study comparing methods on one 7B model. See `CSCI_566_Proposal.pdf`.
 
 ## Layout
 
-```
-data/   training data from the benchmark team, e.g. data/sft.jsonl
-sft/    supervised fine-tuning, condition (b)
-dpo/    DPO, condition (c)
-ckpt/   trained adapters, one subdirectory per method, e.g. ckpt/sft-lora (gitignored)
-```
-
-Each method directory has its own `README.md` and `train_<method>.py`. Dependencies for all methods live in the
-root `requirements.txt`, so every condition trains on the same library versions.
+- `sft/train_sft.py`: LoRA SFT, condition (b).
+- `DPO.py`: single-file DPO, condition (c), using official TRL `DPOTrainer` directly.
+- `data/`: training JSONL; included example preferences are synthetic smoke data.
+- `ckpt/`: local trained adapters, gitignored.
+- `.local-backups/`: original DPO code and documentation; gitignored, never upload.
 
 ## Conventions
 
-- Run scripts from the repo root: `python sft/train_sft.py --data data/sft.jsonl --out ckpt/sft-lora`.
-- All methods use the same base model (`Qwen/Qwen2.5-7B-Instruct`) with LoRA, so results are comparable.
-- SFT data is JSONL, one `{"prompt": str, "response": str}` per line.
-- Prompts are sent as a single user turn through the model's chat template, in training and at eval.
-- Training data never includes benchmark (eval) scenarios.
+- Run scripts from the repository root.
+- SFT defaults to `Qwen/Qwen2.5-7B-Instruct` with LoRA; DPO reads its base from the SFT adapter.
+- SFT data: `{"prompt": str, "response": str}` per line.
+- DPO data: conversational `prompt`, `chosen`, and `rejected` message lists.
+- DPO defaults to the current `ckpt/sft-lora` output; a missing adapter must stop the run.
+- Continue SFT with `python DPO.py --data data/dpo.jsonl` or explicitly select another SFT adapter.
+- Check each run's `sft_dpo_check.json` for matching initial weights, fixed reference, and policy updates.
+- Use the same tokenizer/chat template during training and inference.
+- Never include benchmark evaluation scenarios in training data.
+- Keep `requirements.txt`, `pyproject.toml`, and `uv.lock` consistent.
+- Do not reintroduce the archived modular CLI or a custom Trainer subclass.

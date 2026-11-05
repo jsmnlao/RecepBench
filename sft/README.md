@@ -39,3 +39,16 @@ At eval time, send each prompt the same way: `[{"role": "user", "content": promp
 ## Out of memory?
 
 Lower `--max-length` first. If that isn't enough, the next step is 4-bit QLoRA, which isn't set up yet.
+
+## Continue with DPO
+
+After SFT completes, `DPO.py` defaults to this script's `ckpt/sft-lora` output:
+
+```bash
+python DPO.py --data data/dpo.jsonl --out ckpt/dpo-lora
+```
+
+For a different SFT output directory, pass `--adapter /path/to/sft-output`. DPO reads
+the base model from the adapter config and uses the exported SFT tokenizer. Its
+`sft_dpo_check.json` verifies that the initial policy and fixed reference match
+the supplied SFT weights, then checks that only the policy changed after training.

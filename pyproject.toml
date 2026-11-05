@@ -1,35 +1,27 @@
-[build-system]
-requires = ["hatchling>=1.27"]
-build-backend = "hatchling.build"
-
 [project]
 name = "recepbench"
 version = "0.1.0"
-description = "Reproducible preference optimization on MPS and CUDA"
+description = "LoRA SFT and single-file TRL DPO for RecepBench"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
-  "pyyaml>=6.0.2",
-  "torch>=2.6",
-  "transformers>=4.56.2",
+  "torch>=2.14,<3",
+  "transformers>=5.20,<6",
   "trl==1.16.0",
-  "peft>=0.20.0",
-  "datasets>=4.7.0",
+  "peft>=0.21,<1",
+  "datasets>=5.1,<6",
   "accelerate==1.10.1",
 ]
-
-[project.scripts]
-recepbench = "recepbench.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.11"]
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/recepbench"]
+[tool.uv]
+package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["mps: requires Apple MPS", "distributed: starts distributed CPU workers"]
+pythonpath = ["."]
 
 [tool.ruff]
 target-version = "py311"

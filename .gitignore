@@ -29,3 +29,6 @@ slurm-*.out
 
 # macOS
 .DS_Store
+
+# Local source backups; never commit or upload
+/.local-backups/
