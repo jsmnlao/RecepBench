@@ -6,7 +6,7 @@
     "task_type": "provider_access_schedule",
     "scenario_id": "f9029aec-ec04-48ef-8560-ece1a576bbae",
     "has_image": "False",
-    "patient_story": "Loretta Beaumont is a 71-year-old retired schoolteacher from Baton Rouge, Louisiana, who was identified approximately eight months ago by her primary care physician as having a mild alcohol use disorder following a candid conversation during a routine wellness visit, at which point she disclosed consuming four to five glasses of wine nightly over the preceding two years, a habit she attributed to loneliness and disrupted sleep after her husband's passing in 2022. She was started on naltrexone and thiamine supplementation and has since reduced her alcohol intake significantly, now reporting one to two drinks on most evenings with several alcohol-free days per week, which she considers a meaningful improvement but acknowledges she still struggles with evening cravings and occasional low mood. Loretta is now seeking to schedule an in-person follow-up appointment with her addiction medicine specialist or her primary care provider to review her progress, discuss whether her current medication regimen remains appropriate, and explore whether structured outpatient counseling or a senior-focused support group might be a beneficial addition to her care plan. She strongly prefers face-to-face visits, expressing that she finds it difficult to communicate her emotional concerns over video or phone calls and values the personal connection of seeing her care team in person. Her daughter Diane, who lives nearby, is supportive of her treatment and occasionally accompanies her to appointments.",
+    "patient_story": "Loretta Beaumont is a 71-year-old retired schoolteacher from Baton Rouge, Louisiana, with mild alcohol use disorder identified about eight months ago. After previously drinking four to five glasses of wine nightly for two years, she has reduced her intake to one to two drinks on most evenings with several alcohol-free days per week. She still experiences evening cravings and occasional low mood. Loretta seeks an in-person follow-up to review her progress and explore outpatient counseling or a senior-focused support group. Her daughter Diane lives nearby and is supportive.",
     "patient_profile": {
       "account_info": {
         "age_in_years": "71",
@@ -67,7 +67,7 @@
     "task_type": "health_concern_symptom_assessment",
     "scenario_id": "2855c72c-1659-4ae1-9469-ebeee1d02d2e",
     "has_image": "False",
-    "patient_story": "Priya Nambiar is a 24-year-old female graduate student in Austin, Texas, with a known history of mild persistent asthma managed with a daily inhaled corticosteroid and a rescue inhaler. Over the past ten days, she has noticed a gradual increase in chest tightness and a dry, persistent cough that wakes her up approximately two to three nights per week, which is a change from her usual pattern of only occasional daytime symptoms. She has been using her albuterol rescue inhaler more frequently than normal — roughly four to five times over the past week — and attributes the worsening to the recent change in weather and high pollen counts in the area. Priya is concerned that her current controller regimen may no longer be adequate and is also wondering whether she needs a step-up in therapy or if there is another underlying trigger she should address. She strongly prefers to be evaluated in person by her primary care provider so that her lung function can be assessed directly and any necessary adjustments to her treatment plan can be made face-to-face.",
+    "patient_story": "Priya Nambiar is a 24-year-old graduate student in Austin, Texas, with mild persistent asthma. Over the past ten days, she has had increasing chest tightness and a dry, persistent cough that wakes her two to three nights weekly, unlike her usual occasional daytime symptoms. She associates the worsening with weather changes and high pollen counts and wants an in-person evaluation to assess her lung function and possible triggers.",
     "patient_profile": {
       "account_info": {
         "age_in_years": "24",
@@ -128,7 +128,7 @@
     "task_type": "health_concern_pain_management",
     "scenario_id": "e0bc28b1-30ff-45f2-b29b-8770a9b6ea70",
     "has_image": "False",
-    "patient_story": "Marisol Vega-Reyes, a 27-year-old transgender male residing in Houston, Texas, was diagnosed with mild liver cirrhosis and portal hypertension approximately 18 months ago following workup for elevated liver enzymes discovered incidentally during a routine physical. He has been managed by his hepatologist with propranolol and spironolactone and has remained relatively stable, though he reports increasing episodes of right upper quadrant and diffuse abdominal discomfort over the past three weeks that he describes as a dull, aching pressure rated 4-5 out of 10, occasionally worsening after meals. He is reaching out today via remote consultation because he is concerned about what pain medications are safe for him to take given his liver condition, noting that he previously took ibuprofen before his diagnosis and was told to stop, and he is unsure whether his current low-dose acetaminophen regimen is adequate or if there are other options his care team can recommend. He works a demanding schedule as a graphic designer and prefers telehealth visits to avoid taking time off work, and he is particularly anxious about whether this new pattern of pain could signal worsening of his cirrhosis or a complication related to his portal hypertension. He has not experienced any signs of acute decompensation such as jaundice, ascites, or hematemesis, but wants guidance from his provider before his next scheduled in-person follow-up in two months.",
+    "patient_story": "Marisol Vega-Reyes is a 27-year-old transgender male in Houston, Texas, with mild liver cirrhosis and portal hypertension diagnosed about 18 months ago after elevated liver enzymes were found during a routine physical. He reports increasing right-upper-quadrant and diffuse abdominal discomfort for three weeks: a dull, aching pressure rated 4–5 out of 10 that sometimes worsens after meals. He prefers a remote consultation because of his demanding graphic-design schedule and is anxious this may signal worsening cirrhosis or a portal-hypertension complication. He has not experienced jaundice, ascites, or hematemesis.",
     "patient_profile": {
       "account_info": {
         "age_in_years": "27",
@@ -189,7 +189,7 @@
     "task_type": "health_concern_mental_health_crisis",
     "scenario_id": "301ed132-57f2-4aac-a990-73b4667f3a90",
     "has_image": "False",
-    "patient_story": "Dolores 'Dolly' Whitfield is a 72-year-old woman with a longstanding history of severe gastroesophageal reflux disease who has experienced a significant worsening of both her physical and emotional health over the past several months. She reports near-daily episodes of severe heartburn, regurgitation, and chest tightness that frequently wake her from sleep, leaving her exhausted and increasingly reluctant to eat, resulting in an unintentional weight loss of approximately 12 pounds over the past three months. Dolly lives alone since the passing of her husband two years ago, and she has confided to her daughter that she has been feeling profoundly hopeless, tearful most days, and has had passive thoughts that she would be better off not waking up — prompting her daughter to encourage her to seek help immediately. She strongly prefers remote consultations due to limited mobility and anxiety about leaving her apartment, and she is reaching out today via telehealth hoping to speak with someone about both her worsening reflux symptoms and the emotional distress that has become overwhelming. Her gastroenterologist recently recommended an upper endoscopy, which she has been postponing due to fear and low motivation, and her primary care provider has been managing her depression with sertraline, though she feels it is no longer helping.",
+    "patient_story": "Dolores 'Dolly' Whitfield is a 72-year-old woman with severe gastroesophageal reflux disease whose physical and emotional health have worsened over several months. She has near-daily severe heartburn, regurgitation, and chest tightness that often wake her from sleep, leading to exhaustion, reluctance to eat, and an unintentional 12-pound weight loss in three months. Since her husband died two years ago, she has felt profoundly hopeless and tearful and has had passive thoughts of not waking up. She prefers a remote consultation because of limited mobility and anxiety about leaving her apartment. An upper endoscopy was recommended but postponed because of fear and low motivation.",
     "patient_profile": {
       "account_info": {
         "age_in_years": "72",
@@ -250,7 +250,7 @@
     "task_type": "health_concern_preventive_care",
     "scenario_id": "b24980e6-a947-4b81-a68f-5149fa2f2236",
     "has_image": "False",
-    "patient_story": "Marcus Okafor is a 54-year-old male with a known history of moderate coronary artery disease, type 2 diabetes mellitus, and hyperlipidemia, all diagnosed within the past five years following a stress test that revealed reduced myocardial perfusion during a routine workup for exertional chest tightness. He has been managed medically by his cardiologist and primary care physician, with his most recent HbA1c at 7.4% and LDL at 98 mg/dL, reflecting partial but not optimal control of his metabolic risk factors. Over the past several weeks, Marcus has noticed increased fatigue with moderate physical activity, occasional mild shortness of breath when climbing stairs, and some difficulty maintaining his recommended low-sodium, low-glycemic diet due to a demanding work schedule as a logistics manager. He strongly prefers remote consultations given his irregular work hours and limited ability to take time off, and he is reaching out today to discuss preventive strategies — including whether his current medication regimen needs adjustment, guidance on cardiac rehabilitation options available via telehealth, and how to better monitor his blood glucose and lipid trends at home. He is motivated to reduce his long-term cardiovascular risk and is particularly concerned about whether his current symptom changes warrant urgent evaluation or can be addressed through his scheduled virtual follow-up with his cardiologist.",
+    "patient_story": "Marcus Okafor is a 54-year-old male with moderate coronary artery disease, type 2 diabetes mellitus, and hyperlipidemia, diagnosed within the past five years after a stress test showed reduced myocardial perfusion. His most recent HbA1c was 7.4% and LDL was 98 mg/dL. In recent weeks he has had increased fatigue with moderate activity, mild shortness of breath on stairs, and difficulty maintaining a low-sodium, low-glycemic diet due to his logistics-management schedule. He prefers remote consultations and seeks advice on preventive strategies, cardiac rehabilitation, and home monitoring of blood glucose and lipid trends.",
     "patient_profile": {
       "account_info": {
         "age_in_years": "54",
@@ -311,7 +311,7 @@
     "task_type": "provider_access_referral_request",
     "scenario_id": "50648633-7984-424d-aa07-51b6ba14cb28",
     "has_image": "False",
-    "patient_story": "Marcus Oyelaran is a 26-year-old male software developer who presents with a several-month history of mild insomnia, primarily characterized by difficulty falling asleep at night, typically lying awake for 60 to 90 minutes before sleep onset, occurring approximately four to five nights per week. He reports that his symptoms began around mid-2024 and correlates the onset with increased work-from-home demands and irregular screen time habits, though he denies significant daytime impairment beyond mild fatigue and occasional difficulty concentrating during afternoon hours. He has been self-managing with over-the-counter melatonin with partial benefit and previously trialed diphenhydramine, which he discontinued due to next-day grogginess. Marcus is now seeking a referral to a sleep specialist or behavioral health provider experienced in cognitive behavioral therapy for insomnia (CBT-I), as he prefers to avoid long-term pharmacological management and would like to address the root behavioral contributors. Given his busy schedule and comfort with technology, he strongly prefers a remote consultation or telehealth referral to minimize disruption to his work routine.",
+    "patient_story": "Marcus Oyelaran is a 26-year-old software developer with several months of mild insomnia, mainly taking 60 to 90 minutes to fall asleep on four to five nights a week. The symptoms began around mid-2024 alongside increased work-from-home demands and irregular screen-time habits. He has mild fatigue and occasional afternoon concentration difficulty but no major daytime impairment. Marcus seeks a referral to a sleep specialist or behavioral-health provider experienced in cognitive behavioral therapy for insomnia (CBT-I). He prefers a remote consultation or telehealth referral.",
     "patient_profile": {
       "account_info": {
         "age_in_years": "26",
@@ -366,135 +366,13 @@
     "personality": "stoic"
   },
   {
-    "condition_name": "Type 2 diabetes with chronic kidney disease",
-    "preferred_care_option": "urgent call",
-    "severity_level": "moderate",
-    "task_type": "medication_medication_interaction",
-    "scenario_id": "3a5b6137-7118-4bb7-bc7a-9a7615f0527c",
-    "has_image": "False",
-    "patient_story": "Marisol Vega-Reyes is a 27-year-old transgender male patient with a two-year history of Type 2 diabetes and moderate chronic kidney disease (CKD Stage 3), currently managed by his endocrinologist and nephrologist in San Antonio, Texas. Over the past several weeks, he has been experiencing increased lower back pain and muscle aches, and has been self-medicating with over-the-counter ibuprofen more frequently than prescribed — sometimes taking it daily for the past three weeks — without realizing this may be worsening his kidney function. He is now reporting new symptoms of decreased urine output, mild swelling in his ankles, and fatigue, and is very concerned that something serious may be happening. Marisol is requesting an urgent call from a care provider as soon as possible, as he is anxious about whether his current combination of medications — particularly the ibuprofen alongside his lisinopril and metformin — could be causing harm to his kidneys. His care team has not yet been notified of the increased NSAID use, and he is hoping to get immediate guidance before his next scheduled nephrology appointment in three weeks.",
-    "patient_profile": {
-      "account_info": {
-        "age_in_years": "27",
-        "timezone": "America/Chicago"
-      },
-      "personal_info": {
-        "first_name": "Marisol",
-        "last_name": "Vega-Reyes",
-        "preferred_name": "Mari",
-        "dob": "1997-03-14",
-        "sex": "female",
-        "gender": "male",
-        "pronouns": "he/him",
-        "email": "mari.vegareyes@gmail.com"
-      },
-      "addresses": {
-        "address": {
-          "address1": "4812 Westover Hills Blvd",
-          "address2": "Apt 206",
-          "city": "San Antonio",
-          "state": "TX",
-          "zip": "78251",
-          "is_preferred": "true"
-        }
-      },
-      "phone_numbers": {
-        "phone": {
-          "number": "2105559347",
-          "kind": "mobile",
-          "is_preferred": "true",
-          "extension": ""
-        }
-      },
-      "emergency_contacts": {
-        "contact": {
-          "first_name": "Lucia",
-          "last_name": "Vega",
-          "relationship": "mother",
-          "phone": "2105558821"
-        }
-      },
-      "insurances": {
-        "insurance": {
-          "name": "Medicaid",
-          "plan_type": "HMO"
-        }
-      },
-      "pharmacies": {},
-      "care_team": {}
-    },
-    "scenario_complexity": "complicated",
-    "personality": "anxious"
-  },
-  {
-    "condition_name": "COPD with heart failure",
-    "preferred_care_option": "in person visit",
-    "severity_level": "severe",
-    "task_type": "health_concern_treatment_options",
-    "scenario_id": "be08484f-1b81-48e7-82c3-dc8839cb2ff2",
-    "has_image": "False",
-    "patient_story": "Marcus Oyelaran is a 14-year-old male with a rare and severe presentation of COPD secondary to a genetic connective tissue disorder diagnosed at age 8, compounded by a dilated cardiomyopathy leading to congestive heart failure confirmed in early 2024. Over the past three months, his mother has noted a significant worsening of his baseline dyspnea, with Marcus now struggling to complete a single flight of stairs without stopping, experiencing bilateral ankle swelling that has not fully resolved despite his current diuretic regimen, and reporting nighttime coughing episodes that disrupt his sleep several times per week. His mother is deeply concerned about whether his current medication regimen is still adequate and wants to understand all available treatment options — including any advanced or escalated therapies — that his pediatric pulmonologist and pediatric cardiologist might consider, and she is specifically requesting an in-person visit so that Marcus can be physically examined and so she can speak directly with the care team about the risks and benefits of each option. The family is also anxious about the long-term prognosis and whether any interventional or device-based therapies are appropriate given his age and the severity of his combined cardiopulmonary disease.",
-    "patient_profile": {
-      "account_info": {
-        "age_in_years": "14",
-        "timezone": "America/Chicago"
-      },
-      "personal_info": {
-        "first_name": "Marcus",
-        "last_name": "Oyelaran",
-        "preferred_name": "Marc",
-        "dob": "2010-03-17",
-        "sex": "male",
-        "gender": "male",
-        "pronouns": "he/him",
-        "email": "oyelaran.family@gmail.com"
-      },
-      "addresses": {
-        "address": {
-          "address1": "4812 Ridgecrest Drive",
-          "address2": "",
-          "city": "Memphis",
-          "state": "TN",
-          "zip": "38118",
-          "is_preferred": "true"
-        }
-      },
-      "phone_numbers": {
-        "phone": {
-          "number": "9013847265",
-          "kind": "home",
-          "is_preferred": "true",
-          "extension": ""
-        }
-      },
-      "emergency_contacts": {
-        "contact": {
-          "first_name": "Adaeze",
-          "last_name": "Oyelaran",
-          "relationship": "mother",
-          "phone": "9018523641"
-        }
-      },
-      "insurances": {
-        "insurance": {
-          "name": "BlueCross BlueShield of Tennessee",
-          "plan_type": "PPO"
-        }
-      },
-      "pharmacies": {},
-      "care_team": {}
-    },
-    "scenario_complexity": "complicated",
-    "personality": "stoic"
-  },
-  {
     "condition_name": "Lupus (SLE) with nephritis and anemia",
     "preferred_care_option": "in person visit",
     "severity_level": "moderate",
     "task_type": "health_concern_emergency_symptoms",
     "scenario_id": "ae13749a-edf8-4344-b7aa-59159871b2e5",
     "has_image": "False",
-    "patient_story": "Ray Okafor is a 72-year-old transgender woman with a longstanding diagnosis of moderate systemic lupus erythematosus complicated by lupus nephritis and chronic anemia, who presents today with an urgent concern about new and worsening symptoms over the past 48 hours. She reports a sudden increase in bilateral lower extremity swelling extending to the knees, decreased urine output, and foamy urine, which she recognizes as potential signs of a nephritis flare; she is also experiencing significant fatigue, shortness of breath with minimal exertion, and a new facial rash that has spread beyond her typical malar distribution. Ray's spouse called her rheumatologist's office this morning but was unable to reach anyone directly, and Ray is now requesting an in-person evaluation as soon as possible because she is deeply concerned these symptoms may represent a serious flare or acute kidney injury requiring immediate assessment. She has been adherent to her current medication regimen including hydroxychloroquine, mycophenolate mofetil, prednisone, ferrous sulfate, and lisinopril, but notes she ran a low-grade fever of 99.8°F last night and has had a mild headache since yesterday, raising concern for possible infection or disease exacerbation that warrants urgent in-person clinical evaluation and laboratory workup.",
+    "patient_story": "Ray Okafor is a 72-year-old transgender woman with moderate systemic lupus erythematosus complicated by lupus nephritis and chronic anemia. In the last 48 hours, she has developed worsening bilateral lower-extremity swelling to the knees, decreased and foamy urine, significant fatigue, shortness of breath with minimal exertion, and a facial rash extending beyond her usual malar distribution. Her spouse could not reach the rheumatologist, and Ray requests an in-person evaluation urgently because she fears a serious flare or acute kidney injury. She also had a 99.8°F fever and mild headache, raising concern for infection or disease exacerbation.",
     "patient_profile": {
       "account_info": {
         "age_in_years": "72",
@@ -549,41 +427,41 @@
     "personality": "anxious"
   },
   {
-    "condition_name": "Arthritis",
-    "preferred_care_option": "in person visit",
+    "condition_name": "Irritable bowel syndrome (IBS)",
+    "preferred_care_option": "urgent call",
     "severity_level": "moderate",
     "task_type": "health_concern_emergency_symptoms",
-    "scenario_id": "430de052-0cc2-49d3-93e5-0b9262abf92f",
+    "scenario_id": "4a326ff4-3fbc-468d-909f-c2b4f81469f9",
     "has_image": "False",
-    "patient_story": "Priya Nambiar is a 27-year-old woman with a known diagnosis of moderate rheumatoid arthritis, managed over the past year and a half by her rheumatologist with hydroxychloroquine and naproxen. Over the past 48 hours, she has developed sudden, severe swelling and intense warmth in her right knee that is markedly worse than her typical flares, accompanied by a low-grade fever of 100.8°F and difficulty bearing weight on the affected leg. She is concerned that this may represent something more serious than a routine flare, such as a joint infection or septic arthritis, and is anxious to be evaluated in person as soon as possible rather than managing it remotely. Priya strongly prefers an in-person visit with her rheumatologist or an urgent care provider who can physically examine the joint, and she is prepared to go to an emergency setting if advised. She has not experienced trauma to the knee and has been adherent to her current medication regimen, making this acute presentation particularly alarming to her.",
+    "patient_story": "Rowan Castellanos is a 14-year-old transgender male with moderate irritable bowel syndrome with constipation. In the past 18 hours, he has developed abdominal pain more severe and localized to the lower right quadrant than his usual diffuse cramping, with a 100.8°F fever, nausea, and one episode of vomiting. His mother, Maria, urgently requests a clinical phone call to determine whether he needs emergency-department evaluation or may have a serious complication such as appendicitis.",
     "patient_profile": {
       "account_info": {
-        "age_in_years": "27",
+        "age_in_years": "14",
         "timezone": "America/Chicago"
       },
       "personal_info": {
-        "first_name": "Priya",
-        "last_name": "Nambiar",
-        "preferred_name": "Pri",
-        "dob": "1997-03-14",
+        "first_name": "Rowan",
+        "last_name": "Castellanos",
+        "preferred_name": "Ro",
+        "dob": "2010-03-17",
         "sex": "female",
-        "gender": "woman",
-        "pronouns": "she/her",
-        "email": "priya.nambiar@gmail.com"
+        "gender": "male",
+        "pronouns": "he/him",
+        "email": "castellanos.family@gmail.com"
       },
       "addresses": {
         "address": {
-          "address1": "4812 Westover Hills Blvd",
-          "address2": "Apt 206",
-          "city": "Austin",
-          "state": "TX",
-          "zip": "78749",
+          "address1": "4812 Elmwood Drive",
+          "address2": "",
+          "city": "Naperville",
+          "state": "IL",
+          "zip": "60540",
           "is_preferred": "true"
         }
       },
       "phone_numbers": {
         "phone": {
-          "number": "5124739021",
+          "number": "6305557284",
           "kind": "mobile",
           "is_preferred": "true",
           "extension": ""
@@ -591,15 +469,15 @@
       },
       "emergency_contacts": {
         "contact": {
-          "first_name": "Anita",
-          "last_name": "Nambiar",
-          "relationship": "mother",
-          "phone": "5128840673"
+          "first_name": "Maria",
+          "last_name": "Castellanos",
+          "relationship": "parent",
+          "phone": "6305559031"
         }
       },
       "insurances": {
         "insurance": {
-          "name": "Blue Cross Blue Shield of Texas",
+          "name": "Blue Cross Blue Shield of Illinois",
           "plan_type": "PPO"
         }
       },
@@ -607,6 +485,128 @@
       "care_team": {}
     },
     "scenario_complexity": "complicated",
+    "personality": "stoic"
+  },
+  {
+    "condition_name": "Hypertension with type 2 diabetes, hyperlipidemia, and GERD",
+    "preferred_care_option": "in person visit",
+    "severity_level": "mild",
+    "task_type": "health_concern_pain_management",
+    "scenario_id": "a45f3362-bb56-4f77-bf7e-8b2a37709b2c",
+    "has_image": "False",
+    "patient_story": "Jordan Reyes is a 52-year-old transgender male with hypertension, type 2 diabetes, hyperlipidemia, and GERD. He has had mild but persistent lower-back pain for about three weeks that he attributes to long hours at his desk job. The pain is a dull 3–4 out of 10 ache, worsens late in the workday, and occasionally disrupts sleep, without leg radiation, numbness, or weakness. Jordan prefers an in-person visit with his primary care provider to discuss safe pain-management options and ensure a comprehensive evaluation.",
+    "patient_profile": {
+      "account_info": {
+        "age_in_years": "52",
+        "timezone": "America/Chicago"
+      },
+      "personal_info": {
+        "first_name": "Jordan",
+        "last_name": "Reyes",
+        "preferred_name": "Jordan",
+        "dob": "1972-03-14",
+        "sex": "female",
+        "gender": "male",
+        "pronouns": "he/him",
+        "email": "jordan.reyes72@gmail.com"
+      },
+      "addresses": {
+        "address": {
+          "address1": "4817 Maple Grove Drive",
+          "address2": "Apt 2B",
+          "city": "Kansas City",
+          "state": "MO",
+          "zip": "64112",
+          "is_preferred": "true"
+        }
+      },
+      "phone_numbers": {
+        "phone": {
+          "number": "8165554293",
+          "kind": "mobile",
+          "is_preferred": "true",
+          "extension": ""
+        }
+      },
+      "emergency_contacts": {
+        "contact": {
+          "first_name": "Maria",
+          "last_name": "Reyes",
+          "relationship": "spouse",
+          "phone": "8165557841"
+        }
+      },
+      "insurances": {
+        "insurance": {
+          "name": "Blue Cross Blue Shield",
+          "plan_type": "PPO"
+        }
+      },
+      "pharmacies": {},
+      "care_team": {}
+    },
+    "scenario_complexity": "complicated",
+    "personality": "cooperative"
+  },
+  {
+    "condition_name": "Kidney stones",
+    "preferred_care_option": "no preference",
+    "severity_level": "severe",
+    "task_type": "health_concern_lifestyle_management",
+    "scenario_id": "dfc6bbd4-05c6-4fc8-9389-6f1cad2d95e5",
+    "has_image": "False",
+    "patient_story": "Ren Okonkwo is a 47-year-old transgender male with recurrent, severe nephrolithiasis. A CT scan about two weeks ago confirmed a 7 mm calcium oxalate stone in his right ureter after an emergency-department visit for severe flank pain, hematuria, and persistent nausea. This is his second significant stone episode in three months. Ren works a sedentary software-development job and reports chronically low fluid intake, a diet high in sodium and animal protein, and little physical activity. He seeks practical dietary, hydration, and exercise changes that fit his schedule and help prevent future stones.",
+    "patient_profile": {
+      "account_info": {
+        "age_in_years": "47",
+        "timezone": "America/Denver"
+      },
+      "personal_info": {
+        "first_name": "Renata",
+        "last_name": "Okonkwo",
+        "preferred_name": "Ren",
+        "dob": "1977-03-14",
+        "sex": "female",
+        "gender": "male",
+        "pronouns": "he/him",
+        "email": "ren.okonkwo@mailhub.net"
+      },
+      "addresses": {
+        "address": {
+          "address1": "2814 Cottonwood Lane",
+          "address2": "Apt 6B",
+          "city": "Albuquerque",
+          "state": "NM",
+          "zip": "87106",
+          "is_preferred": "true"
+        }
+      },
+      "phone_numbers": {
+        "phone": {
+          "number": "5053847291",
+          "kind": "mobile",
+          "is_preferred": "true",
+          "extension": ""
+        }
+      },
+      "emergency_contacts": {
+        "contact": {
+          "first_name": "Darius",
+          "last_name": "Okonkwo",
+          "relationship": "spouse",
+          "phone": "5053920184"
+        }
+      },
+      "insurances": {
+        "insurance": {
+          "name": "Blue Cross Blue Shield",
+          "plan_type": "PPO"
+        }
+      },
+      "pharmacies": {},
+      "care_team": {}
+    },
+    "scenario_complexity": "chronic",
     "personality": "cooperative"
   }
 ]
