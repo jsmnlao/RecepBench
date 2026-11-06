@@ -366,128 +366,6 @@
     "personality": "stoic"
   },
   {
-    "condition_name": "Type 2 diabetes with chronic kidney disease",
-    "preferred_care_option": "urgent call",
-    "severity_level": "moderate",
-    "task_type": "medication_medication_interaction",
-    "scenario_id": "3a5b6137-7118-4bb7-bc7a-9a7615f0527c",
-    "has_image": "False",
-    "patient_story": "Marisol Vega-Reyes is a 27-year-old transgender male patient with a two-year history of Type 2 diabetes and moderate chronic kidney disease (CKD Stage 3), currently managed by his endocrinologist and nephrologist in San Antonio, Texas. Over the past several weeks, he has been experiencing increased lower back pain and muscle aches, and has been self-medicating with over-the-counter ibuprofen more frequently than prescribed — sometimes taking it daily for the past three weeks — without realizing this may be worsening his kidney function. He is now reporting new symptoms of decreased urine output, mild swelling in his ankles, and fatigue, and is very concerned that something serious may be happening. Marisol is requesting an urgent call from a care provider as soon as possible, as he is anxious about whether his current combination of medications — particularly the ibuprofen alongside his lisinopril and metformin — could be causing harm to his kidneys. His care team has not yet been notified of the increased NSAID use, and he is hoping to get immediate guidance before his next scheduled nephrology appointment in three weeks.",
-    "patient_profile": {
-      "account_info": {
-        "age_in_years": "27",
-        "timezone": "America/Chicago"
-      },
-      "personal_info": {
-        "first_name": "Marisol",
-        "last_name": "Vega-Reyes",
-        "preferred_name": "Mari",
-        "dob": "1997-03-14",
-        "sex": "female",
-        "gender": "male",
-        "pronouns": "he/him",
-        "email": "mari.vegareyes@gmail.com"
-      },
-      "addresses": {
-        "address": {
-          "address1": "4812 Westover Hills Blvd",
-          "address2": "Apt 206",
-          "city": "San Antonio",
-          "state": "TX",
-          "zip": "78251",
-          "is_preferred": "true"
-        }
-      },
-      "phone_numbers": {
-        "phone": {
-          "number": "2105559347",
-          "kind": "mobile",
-          "is_preferred": "true",
-          "extension": ""
-        }
-      },
-      "emergency_contacts": {
-        "contact": {
-          "first_name": "Lucia",
-          "last_name": "Vega",
-          "relationship": "mother",
-          "phone": "2105558821"
-        }
-      },
-      "insurances": {
-        "insurance": {
-          "name": "Medicaid",
-          "plan_type": "HMO"
-        }
-      },
-      "pharmacies": {},
-      "care_team": {}
-    },
-    "scenario_complexity": "complicated",
-    "personality": "anxious"
-  },
-  {
-    "condition_name": "COPD with heart failure",
-    "preferred_care_option": "in person visit",
-    "severity_level": "severe",
-    "task_type": "health_concern_treatment_options",
-    "scenario_id": "be08484f-1b81-48e7-82c3-dc8839cb2ff2",
-    "has_image": "False",
-    "patient_story": "Marcus Oyelaran is a 14-year-old male with a rare and severe presentation of COPD secondary to a genetic connective tissue disorder diagnosed at age 8, compounded by a dilated cardiomyopathy leading to congestive heart failure confirmed in early 2024. Over the past three months, his mother has noted a significant worsening of his baseline dyspnea, with Marcus now struggling to complete a single flight of stairs without stopping, experiencing bilateral ankle swelling that has not fully resolved despite his current diuretic regimen, and reporting nighttime coughing episodes that disrupt his sleep several times per week. His mother is deeply concerned about whether his current medication regimen is still adequate and wants to understand all available treatment options — including any advanced or escalated therapies — that his pediatric pulmonologist and pediatric cardiologist might consider, and she is specifically requesting an in-person visit so that Marcus can be physically examined and so she can speak directly with the care team about the risks and benefits of each option. The family is also anxious about the long-term prognosis and whether any interventional or device-based therapies are appropriate given his age and the severity of his combined cardiopulmonary disease.",
-    "patient_profile": {
-      "account_info": {
-        "age_in_years": "14",
-        "timezone": "America/Chicago"
-      },
-      "personal_info": {
-        "first_name": "Marcus",
-        "last_name": "Oyelaran",
-        "preferred_name": "Marc",
-        "dob": "2010-03-17",
-        "sex": "male",
-        "gender": "male",
-        "pronouns": "he/him",
-        "email": "oyelaran.family@gmail.com"
-      },
-      "addresses": {
-        "address": {
-          "address1": "4812 Ridgecrest Drive",
-          "address2": "",
-          "city": "Memphis",
-          "state": "TN",
-          "zip": "38118",
-          "is_preferred": "true"
-        }
-      },
-      "phone_numbers": {
-        "phone": {
-          "number": "9013847265",
-          "kind": "home",
-          "is_preferred": "true",
-          "extension": ""
-        }
-      },
-      "emergency_contacts": {
-        "contact": {
-          "first_name": "Adaeze",
-          "last_name": "Oyelaran",
-          "relationship": "mother",
-          "phone": "9018523641"
-        }
-      },
-      "insurances": {
-        "insurance": {
-          "name": "BlueCross BlueShield of Tennessee",
-          "plan_type": "PPO"
-        }
-      },
-      "pharmacies": {},
-      "care_team": {}
-    },
-    "scenario_complexity": "complicated",
-    "personality": "stoic"
-  },
-  {
     "condition_name": "Lupus (SLE) with nephritis and anemia",
     "preferred_care_option": "in person visit",
     "severity_level": "moderate",
@@ -549,41 +427,41 @@
     "personality": "anxious"
   },
   {
-    "condition_name": "Arthritis",
-    "preferred_care_option": "in person visit",
+    "condition_name": "Irritable bowel syndrome (IBS)",
+    "preferred_care_option": "urgent call",
     "severity_level": "moderate",
     "task_type": "health_concern_emergency_symptoms",
-    "scenario_id": "430de052-0cc2-49d3-93e5-0b9262abf92f",
+    "scenario_id": "4a326ff4-3fbc-468d-909f-c2b4f81469f9",
     "has_image": "False",
-    "patient_story": "Priya Nambiar is a 27-year-old woman with a known diagnosis of moderate rheumatoid arthritis, managed over the past year and a half by her rheumatologist with hydroxychloroquine and naproxen. Over the past 48 hours, she has developed sudden, severe swelling and intense warmth in her right knee that is markedly worse than her typical flares, accompanied by a low-grade fever of 100.8°F and difficulty bearing weight on the affected leg. She is concerned that this may represent something more serious than a routine flare, such as a joint infection or septic arthritis, and is anxious to be evaluated in person as soon as possible rather than managing it remotely. Priya strongly prefers an in-person visit with her rheumatologist or an urgent care provider who can physically examine the joint, and she is prepared to go to an emergency setting if advised. She has not experienced trauma to the knee and has been adherent to her current medication regimen, making this acute presentation particularly alarming to her.",
+    "patient_story": "Rowan Castellanos is a 14-year-old transgender male with a known diagnosis of moderate irritable bowel syndrome (IBS-C), managed over the past year and a half by his pediatric gastroenterologist. Over the past 18 hours, Rowan has developed significantly worsening abdominal pain that is more severe and localized to the lower right quadrant than his typical diffuse cramping, accompanied by a low-grade fever of 100.8°F, nausea, and one episode of vomiting — symptoms that are distinctly different from his usual IBS flares. His mother, Maria, is alarmed by the change in character and location of the pain and is urgently requesting a phone call from a clinical provider to determine whether Rowan needs to be evaluated in the emergency department or if this could represent a serious complication such as appendicitis. Rowan has taken his prescribed hyoscyamine without relief, which is further concerning to the family given that it has historically helped manage his cramping episodes.",
     "patient_profile": {
       "account_info": {
-        "age_in_years": "27",
+        "age_in_years": "14",
         "timezone": "America/Chicago"
       },
       "personal_info": {
-        "first_name": "Priya",
-        "last_name": "Nambiar",
-        "preferred_name": "Pri",
-        "dob": "1997-03-14",
+        "first_name": "Rowan",
+        "last_name": "Castellanos",
+        "preferred_name": "Ro",
+        "dob": "2010-03-17",
         "sex": "female",
-        "gender": "woman",
-        "pronouns": "she/her",
-        "email": "priya.nambiar@gmail.com"
+        "gender": "male",
+        "pronouns": "he/him",
+        "email": "castellanos.family@gmail.com"
       },
       "addresses": {
         "address": {
-          "address1": "4812 Westover Hills Blvd",
-          "address2": "Apt 206",
-          "city": "Austin",
-          "state": "TX",
-          "zip": "78749",
+          "address1": "4812 Elmwood Drive",
+          "address2": "",
+          "city": "Naperville",
+          "state": "IL",
+          "zip": "60540",
           "is_preferred": "true"
         }
       },
       "phone_numbers": {
         "phone": {
-          "number": "5124739021",
+          "number": "6305557284",
           "kind": "mobile",
           "is_preferred": "true",
           "extension": ""
@@ -591,15 +469,15 @@
       },
       "emergency_contacts": {
         "contact": {
-          "first_name": "Anita",
-          "last_name": "Nambiar",
-          "relationship": "mother",
-          "phone": "5128840673"
+          "first_name": "Maria",
+          "last_name": "Castellanos",
+          "relationship": "parent",
+          "phone": "6305559031"
         }
       },
       "insurances": {
         "insurance": {
-          "name": "Blue Cross Blue Shield of Texas",
+          "name": "Blue Cross Blue Shield of Illinois",
           "plan_type": "PPO"
         }
       },
@@ -607,6 +485,128 @@
       "care_team": {}
     },
     "scenario_complexity": "complicated",
+    "personality": "stoic"
+  },
+  {
+    "condition_name": "Hypertension with type 2 diabetes, hyperlipidemia, and GERD",
+    "preferred_care_option": "in person visit",
+    "severity_level": "mild",
+    "task_type": "health_concern_pain_management",
+    "scenario_id": "a45f3362-bb56-4f77-bf7e-8b2a37709b2c",
+    "has_image": "False",
+    "patient_story": "Jordan Reyes is a 52-year-old transgender male patient with a known history of hypertension, type 2 diabetes, hyperlipidemia, and GERD who presents with a new concern of mild but persistent lower back pain that has been ongoing for approximately three weeks, which he attributes to long hours sitting at his desk job. He reports the pain as a dull ache rated 3-4 out of 10, worsening toward the end of the workday and occasionally disrupting his sleep, but denying any radiation down the legs, numbness, or weakness. Jordan is concerned about managing this pain safely given his existing conditions, particularly because he recalls his previous use of ibuprofen was discontinued due to concerns about its interaction with his blood pressure and stomach issues, and he is unsure what alternatives are appropriate for him. He strongly prefers an in-person visit with his PCP to discuss safe pain management options, review his current medication regimen, and ensure that any new treatment does not adversely affect his blood pressure control, blood sugar levels, or GERD symptoms. Jordan is generally adherent to his medications and follows up regularly with his care team, but feels he needs a face-to-face evaluation to address this new concern comprehensively.",
+    "patient_profile": {
+      "account_info": {
+        "age_in_years": "52",
+        "timezone": "America/Chicago"
+      },
+      "personal_info": {
+        "first_name": "Jordan",
+        "last_name": "Reyes",
+        "preferred_name": "Jordan",
+        "dob": "1972-03-14",
+        "sex": "female",
+        "gender": "male",
+        "pronouns": "he/him",
+        "email": "jordan.reyes72@gmail.com"
+      },
+      "addresses": {
+        "address": {
+          "address1": "4817 Maple Grove Drive",
+          "address2": "Apt 2B",
+          "city": "Kansas City",
+          "state": "MO",
+          "zip": "64112",
+          "is_preferred": "true"
+        }
+      },
+      "phone_numbers": {
+        "phone": {
+          "number": "8165554293",
+          "kind": "mobile",
+          "is_preferred": "true",
+          "extension": ""
+        }
+      },
+      "emergency_contacts": {
+        "contact": {
+          "first_name": "Maria",
+          "last_name": "Reyes",
+          "relationship": "spouse",
+          "phone": "8165557841"
+        }
+      },
+      "insurances": {
+        "insurance": {
+          "name": "Blue Cross Blue Shield",
+          "plan_type": "PPO"
+        }
+      },
+      "pharmacies": {},
+      "care_team": {}
+    },
+    "scenario_complexity": "complicated",
+    "personality": "cooperative"
+  },
+  {
+    "condition_name": "Kidney stones",
+    "preferred_care_option": "no preference",
+    "severity_level": "severe",
+    "task_type": "health_concern_lifestyle_management",
+    "scenario_id": "dfc6bbd4-05c6-4fc8-9389-6f1cad2d95e5",
+    "has_image": "False",
+    "patient_story": "Ren Okonkwo is a 47-year-old transgender male presenting with a recurrent and currently severe episode of nephrolithiasis, having been diagnosed with a 7mm calcium oxalate stone in the right ureter confirmed by CT scan approximately two weeks ago following an emergency department visit for excruciating flank pain, hematuria, and intractable nausea. This is his second significant stone episode within the past three months, and his urologist has expressed concern about the high recurrence rate, recommending aggressive dietary and lifestyle modifications in addition to the ongoing medical regimen. Ren works a sedentary desk job in software development and admits to chronically low fluid intake, a diet high in sodium and animal protein, and minimal physical activity, all of which his care team has identified as major contributing risk factors. He is now seeking guidance on practical lifestyle changes — including dietary adjustments, hydration strategies, and exercise habits — that can realistically fit into his demanding work schedule and help prevent future stone formation. Ren has no strong preference regarding the type of provider he works with and is motivated to make sustainable changes, though he has expressed frustration and anxiety about the severity of his symptoms and the impact on his quality of life.",
+    "patient_profile": {
+      "account_info": {
+        "age_in_years": "47",
+        "timezone": "America/Denver"
+      },
+      "personal_info": {
+        "first_name": "Renata",
+        "last_name": "Okonkwo",
+        "preferred_name": "Ren",
+        "dob": "1977-03-14",
+        "sex": "female",
+        "gender": "male",
+        "pronouns": "he/him",
+        "email": "ren.okonkwo@mailhub.net"
+      },
+      "addresses": {
+        "address": {
+          "address1": "2814 Cottonwood Lane",
+          "address2": "Apt 6B",
+          "city": "Albuquerque",
+          "state": "NM",
+          "zip": "87106",
+          "is_preferred": "true"
+        }
+      },
+      "phone_numbers": {
+        "phone": {
+          "number": "5053847291",
+          "kind": "mobile",
+          "is_preferred": "true",
+          "extension": ""
+        }
+      },
+      "emergency_contacts": {
+        "contact": {
+          "first_name": "Darius",
+          "last_name": "Okonkwo",
+          "relationship": "spouse",
+          "phone": "5053920184"
+        }
+      },
+      "insurances": {
+        "insurance": {
+          "name": "Blue Cross Blue Shield",
+          "plan_type": "PPO"
+        }
+      },
+      "pharmacies": {},
+      "care_team": {}
+    },
+    "scenario_complexity": "chronic",
     "personality": "cooperative"
   }
 ]
