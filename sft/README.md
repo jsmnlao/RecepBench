@@ -2,8 +2,19 @@
 
 LoRA SFT of `Qwen/Qwen2.5-7B-Instruct` on reference replies.
 
+Run from the repository root. Use `uv` to create a Python 3.12 environment and install the shared dependencies:
+
 ```bash
-pip install -r requirements.txt
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+If `.venv` already exists with the dependencies installed, activate it with `source .venv/bin/activate`.
+
+Start training on a GPU with bf16 support:
+
+```bash
 python sft/train_sft.py --data data/sft.jsonl --out ckpt/sft-lora   # single GPU, bf16
 ```
 
