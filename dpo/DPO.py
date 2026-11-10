@@ -1,7 +1,6 @@
 """LoRA DPO with TRL. Run from the repository root; see README.md for examples."""
 
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -10,24 +9,11 @@ from pathlib import Path
 
 import torch
 from datasets import Dataset
-from peft import PeftConfig, PeftModel
-from peft.utils import get_peft_model_state_dict, load_peft_weights
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import LoraConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 
 # Hugging Face TRL supplies the official DPO training configuration and trainer.
 from trl import DPOConfig, DPOTrainer
-
-
-def weights_digest(weights):
-    """Compare adapter tensors across disk/CPU/GPU without retaining extra model copies."""
-    digest = hashlib.sha256()
-    for name, tensor in sorted(weights.items()):
-        # PEFT may upcast stored adapter weights; compare their FP32 values consistently.
-        tensor = tensor.detach().to(device="cpu", dtype=torch.float32).contiguous()
-        digest.update(name.encode())
-        digest.update(str(tuple(tensor.shape)).encode())
-        digest.update(tensor.numpy().tobytes())
-    return digest.hexdigest()
 
 
 def prompt_key(pair):
@@ -129,11 +115,14 @@ def filter_lengths(data, tokenizer, max_length):
 def parse_args(argv=None):
     # Expose common experiment settings as CLI flags instead of a separate YAML file.
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", default="data/dpo.jsonl")
+    parser.add_argument(
+        "--data",
+        default=str(Path(__file__).resolve().parents[1] / "data/example_preferences.jsonl"),
+    )
     parser.add_argument("--validation-data")
     parser.add_argument("--validation-fraction", type=float, default=0.1)
-    parser.add_argument("--adapter", default="ckpt/sft-lora", help="Local adapter produced by SFT")
-    parser.add_argument("--tokenizer", help="Matching tokenizer; defaults to the SFT adapter")
+    parser.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
+    parser.add_argument("--tokenizer", help="Matching tokenizer; defaults to --model")
     parser.add_argument("--out", default="ckpt/dpo-lora")
     parser.add_argument("--epochs", type=float, default=1)
     parser.add_argument("--lr", type=float, default=1e-5)
@@ -163,16 +152,6 @@ def main(argv=None):
     output = Path(args.out)
     if output.exists() and (not output.is_dir() or any(output.iterdir())):
         raise ValueError(f"Output is not empty: {output}; use a new --out directory")
-    # Always start from the actual SFT output; a missing adapter must stop the run.
-    adapter_path = Path(args.adapter).expanduser().resolve()
-    if not (adapter_path / "adapter_config.json").is_file() or not any(
-        (adapter_path / filename).is_file()
-        for filename in ("adapter_model.safetensors", "adapter_model.bin")
-    ):
-        raise ValueError(
-            f"SFT adapter not found at {adapter_path}. "
-            "Run sft/train_sft.py first, or pass --adapter /path/to/your/sft-adapter."
-        )
     device = args.device
     if device == "auto":
         device = (
@@ -181,13 +160,15 @@ def main(argv=None):
             else ("mps" if torch.backends.mps.is_available() else "cpu")
         )
     if device == "cuda":
-        # Accelerate assigns LOCAL_RANK so each distributed worker selects its own GPU.
+        if not torch.cuda.is_available():
+            raise ValueError("--device cuda requires an available CUDA GPU")
+        # Accelerate assigns each distributed worker its own GPU.
         torch.cuda.set_device(int(os.environ.get("LOCAL_RANK", "0")))
-    # Use BF16 only on supported CUDA GPUs; this script uses FP32 on MPS and CPU.
     bf16_supported = device == "cuda" and torch.cuda.is_bf16_supported()
     bf16 = args.precision == "bf16" if args.precision else bf16_supported
     if bf16 and not bf16_supported:
         raise ValueError("BF16 requires a supported CUDA GPU; use --precision fp32")
+
     # 2. Configure TRL's standard sigmoid DPO objective and native training loop.
     config = DPOConfig(
         output_dir=str(output),
@@ -221,85 +202,49 @@ def main(argv=None):
     if config.device.type != device:
         raise ValueError(f"Trainer selected {config.device.type}, but --device requires {device}")
 
-    # 3. Resolve the base model and the tokenizer used during SFT.
-    adapter_config = PeftConfig.from_pretrained(adapter_path)
-    if adapter_config.peft_type != "LORA":
-        raise ValueError("--adapter must be a LoRA adapter")
-    model_source = adapter_config.base_model_name_or_path
-    if not model_source:
-        raise ValueError("The SFT adapter config must identify its base model")
-    # Use the tokenizer exported by SFT, including its original chat template.
-    if not args.tokenizer and not (adapter_path / "tokenizer_config.json").is_file():
-        raise ValueError("The SFT tokenizer is missing; supply --tokenizer from that SFT run")
-    tokenizer_source = args.tokenizer or str(adapter_path)
-    tokenizer = AutoTokenizer.from_pretrained(tokenizer_source, trust_remote_code=False)
+    # 3. Validate and split preferences before loading the large base model.
+    train, validation = split_data(
+        read_pairs(args.data), args.validation_data, args.validation_fraction, args.seed
+    )
+    tokenizer = AutoTokenizer.from_pretrained(
+        args.tokenizer or args.model, trust_remote_code=False
+    )
     if not tokenizer.chat_template:
-        raise ValueError("Tokenizer has no chat template; supply --tokenizer from SFT")
+        raise ValueError("Tokenizer has no chat template; supply a matching --tokenizer")
     tokenizer.padding_side = "left"
     tokenizer.pad_token = tokenizer.pad_token or tokenizer.eos_token
     if tokenizer.pad_token is None:
         raise ValueError("Tokenizer needs a pad token or EOS token")
-
-    # 4. Split by prompt and filter complete pairs before loading the large base model.
-    train, validation = split_data(
-        read_pairs(args.data), args.validation_data, args.validation_fraction, args.seed
-    )
     train = filter_lengths(train, tokenizer, args.max_length)
     validation = filter_lengths(validation, tokenizer, args.max_length)
+
+    # 4. Load the specified model and let TRL create a fresh LoRA policy.
+    set_seed(args.seed)
     model = AutoModelForCausalLM.from_pretrained(
-        model_source,
-        revision=adapter_config.revision,
+        args.model,
         dtype=torch.bfloat16 if bf16 else torch.float32,
-        device_map=None,  # Leave training device placement and DDP wrapping to Trainer.
+        device_map=None,  # Trainer handles device placement and distributed wrapping.
         trust_remote_code=False,
     )
-
-    # 5. Load the existing SFT weights. TRL clones them into its frozen reference adapter.
-    sft_digest = weights_digest(load_peft_weights(str(adapter_path), device="cpu"))
-    model = PeftModel.from_pretrained(model, adapter_path, is_trainable=True)
-
-    # 6. Build Hugging Face's DPOTrainer with the model, tokenizer, and preference splits.
     trainer = DPOTrainer(
         model=model,
-        ref_model=None,  # TRL derives the fixed reference from the initial policy.
+        ref_model=None,  # TRL disables the fresh LoRA to use the frozen base as reference.
         args=config,
         processing_class=tokenizer,
+        peft_config=LoraConfig(
+            r=16,
+            lora_alpha=32,
+            lora_dropout=0.05,
+            target_modules="all-linear",
+            task_type="CAUSAL_LM",
+        ),
         train_dataset=train,
         eval_dataset=validation,
     )
-    # Compare the actual input file with both adapters before taking any optimizer step.
-    checks = {
-        "sft_adapter": str(adapter_path),
-        "base_model": model_source,
-        "tokenizer": tokenizer_source,
-        "sft_weights_sha256": sft_digest,
-        "policy_starts_from_sft": weights_digest(get_peft_model_state_dict(model)) == sft_digest,
-        "reference_starts_from_sft": weights_digest(
-            get_peft_model_state_dict(model, adapter_name="ref")
-        )
-        == sft_digest,
-    }
-    if not checks["policy_starts_from_sft"] or not checks["reference_starts_from_sft"]:
-        raise RuntimeError("Initial policy/reference weights do not match the input SFT adapter")
     if trainer.is_world_process_zero():
-        print(f"SFT adapter: {adapter_path}", flush=True)
-        print("Before DPO: policy and reference both match the input SFT weights", flush=True)
+        print(f"Model: {args.model}; reference: base model with LoRA disabled", flush=True)
     # Trainer handles forward/backward passes and optimizer steps for the LoRA weights.
     result = trainer.train()
-
-    # Verify the reference stayed fixed and the policy changed relative to this SFT input.
-    checks["reference_unchanged"] = (
-        weights_digest(get_peft_model_state_dict(model, adapter_name="ref")) == sft_digest
-    )
-    checks["policy_updated"] = weights_digest(get_peft_model_state_dict(model)) != sft_digest
-    if trainer.is_world_process_zero():
-        (output / "sft_dpo_check.json").write_text(json.dumps(checks, indent=2) + "\n")
-        print(json.dumps(checks, indent=2), flush=True)
-    if not checks["reference_unchanged"]:
-        raise RuntimeError("The reference changed from the input SFT weights during DPO")
-    if not checks["policy_updated"]:
-        raise RuntimeError("DPO did not update the policy; inspect training settings and gradients")
-
     # Save preference metrics, adapter weights, tokenizer, and native Trainer state.
     # PEFT exports adapters; reloading still requires the original base model.
     trainer.save_metrics("train", result.metrics)

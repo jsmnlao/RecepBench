@@ -6,7 +6,7 @@ LoRA SFT, and DPO. See `CSCI_566_Proposal.pdf`.
 Training entry points:
 
 - `sft/train_sft.py`: supervised fine-tuning on reference replies.
-- `DPO.py`: one-file preference training using the official
+- `dpo/DPO.py`: one-file preference training using the official
   [TRL DPOTrainer](https://huggingface.co/docs/trl/en/dpo_trainer).
 
 ## Setup
@@ -44,28 +44,30 @@ message. Each completion contains one assistant message. Only text is supported.
 Extra metadata is ignored, identical pairs are deduplicated, and contradictory
 labels are rejected with line numbers. Keep benchmark scenarios out of training.
 
-Continue the current SFT adapter at `ckpt/sft-lora`, using the base model recorded
-in its adapter config and the tokenizer exported by SFT:
+Train a fresh LoRA directly on `Qwen/Qwen2.5-7B-Instruct`, independently of SFT.
+The default input is the included `data/example_preferences.jsonl`, resolved relative
+to the repository so it also works when launching the script from another directory:
 
 ```bash
-python DPO.py --data data/dpo.jsonl --out ckpt/dpo-lora
+python dpo/DPO.py --out ckpt/dpo-lora
+# Explicit model and data overrides:
+python dpo/DPO.py --model Qwen/Qwen2.5-7B-Instruct --data data/example_preferences.jsonl --out ckpt/dpo-lora
 ```
 
-To use another SFT run, pass `--adapter /path/to/your/sft-adapter`. The local
-directory must contain `adapter_config.json` and adapter weights. A missing
-adapter stops the run before model loading. DPO always continues these existing
-SFT weights, retaining their LoRA configuration and using their initial values
-as TRL's frozen reference.
+`--model` accepts a Hugging Face model ID or a local model directory. DPO creates
+its own LoRA adapter; no SFT run or adapter is required. TRL uses the frozen base
+model with LoRA disabled as the reference policy throughout training.
 
-The tokenizer defaults to the SFT adapter directory. If it is stored separately,
-provide `--tokenizer /path/to/sft-tokenizer` from that same SFT run. Training and
-inference must use the same chat template.
+The tokenizer defaults to `--model`. If it is stored separately, provide
+`--tokenizer /path/to/matching-tokenizer`. It must have a chat template and either
+a pad token or an EOS token; EOS is used for padding when necessary. Training and
+inference must use the same tokenizer and chat template.
 
 By default, 10% of distinct prompts are held out with seed 42. All pairs for the
 same prompt remain together. To provide a separate validation file:
 
 ```bash
-python DPO.py --data data/dpo.jsonl --validation-data data/dpo_validation.jsonl --adapter ckpt/sft-lora --out ckpt/dpo-lora
+python dpo/DPO.py --data data/train_preferences.jsonl --validation-data data/validation_preferences.jsonl --out ckpt/dpo-lora
 ```
 
 Explicit splits must have no overlapping prompts. Pairs exceeding `--max-length`
@@ -73,7 +75,10 @@ are excluded and counted before training, preserving both complete answers.
 
 | Flag | Default |
 |---|---|
-| `--adapter` | `ckpt/sft-lora` |
+| `--data` | Repository's `data/example_preferences.jsonl` |
+| `--model` | `Qwen/Qwen2.5-7B-Instruct` |
+| `--tokenizer` | Same as `--model` |
+| `--out` | `ckpt/dpo-lora` |
 | `--epochs` | `1` |
 | `--lr` | `1e-5` |
 | `--beta` | `0.1` |
@@ -82,10 +87,11 @@ are excluded and counted before training, preserving both complete answers.
 | `--grad-accum` | `8` |
 | `--validation-fraction` | `0.1` |
 | `--seed` | `42` |
+| `--max-steps` | `-1`; a positive value overrides epochs for smoke tests |
 | `--device` | `auto`: CUDA, then MPS, then CPU |
 | `--precision` | BF16 on supported CUDA GPUs; FP32 otherwise |
 
-The existing SFT adapter supplies the LoRA rank, alpha, dropout, and target modules.
+Fresh LoRA uses rank 16, alpha 32, dropout 0.05, and `all-linear` target modules.
 The loss is standard sigmoid DPO. Gradient checkpointing is enabled, validation
 batch size is 1, and weights load explicitly in the selected precision.
 The effective batch is `batch-size × grad-accum × worker count`.
@@ -93,31 +99,18 @@ The effective batch is `batch-size × grad-accum × worker count`.
 For single-node multi-GPU training, let Accelerate launch the same script:
 
 ```bash
-accelerate launch --multi_gpu --num_processes 4 --mixed_precision bf16 DPO.py --data data/dpo.jsonl --adapter ckpt/sft-lora --device cuda --precision bf16 --grad-accum 2 --out ckpt/dpo-lora
+accelerate launch --multi_gpu --num_processes 4 --mixed_precision bf16 dpo/DPO.py --data data/example_preferences.jsonl --device cuda --precision bf16 --grad-accum 2 --out ckpt/dpo-lora
 ```
 
 This example preserves the single-GPU effective batch of 8. Each GPU holds the
 full base model. CUDA/DDP must be verified on the target cluster.
 
 The output directory contains the final policy adapter, tokenizer, train/eval
-metrics, Trainer state, and up to two epoch checkpoints. TRL also saves its frozen
-`ref/` adapter. Reload the policy explicitly with
+metrics, Trainer state, and up to two epoch checkpoints. The reference uses the
+original base model, so no separate reference adapter is exported. Reload the policy with
 `PeftModel.from_pretrained(base_model, output_dir)`; the base model is still required.
 The final export is the last trained policy. Validation reports preference metrics,
 not generated-answer quality. Nonempty output directories are rejected.
-
-Every run compares the policy and reference against the actual input SFT weights
-before training. After training, it verifies that the reference still matches SFT
-and the policy has changed. Results are printed and saved to `sft_dpo_check.json`:
-
-- `sft_adapter`: absolute path to the actual SFT input.
-- `sft_weights_sha256`: fingerprint of its adapter tensors, normalized to FP32.
-- `policy_starts_from_sft` and `reference_starts_from_sft`: must both be `true`.
-- `reference_unchanged` and `policy_updated`: must both be `true`.
-
-A failed check stops the run. The report remains available for post-training
-failures. Adapter fingerprints compare values after FP32 normalization so PEFT's
-dtype upcasting does not create a false mismatch.
 
 The simplified script starts fresh runs. Custom resume, cross-run warm starts,
 independent reevaluation, manifests, and the old CLI are retained only in the local
@@ -127,14 +120,15 @@ resume through this script. Nothing is uploaded to the Hub automatically.
 ## Verification
 
 ```bash
-uv run pytest -q
-uv run ruff check DPO.py tests
+.venv/bin/python -m pytest -q
+.venv/bin/python -m ruff check dpo/DPO.py tests
 ```
 
-Tests execute the existing SFT script on a tiny local model with CPU runtime
-overrides, then pass its actual trained adapter to DPO. They cover both the default
-adapter path and an explicit path, verify the saved checks, and confirm that an
-injected reference-weight change is rejected. No model downloads are needed. The included
+Tests run DPO directly on a tiny local model on CPU, using both the default example
+preferences and an explicit data path. They verify LoRA updates, unchanged base
+weights and reference outputs, tokenizer validation, metrics, checkpoints, and
+reloading the exported adapter for inference. No SFT run or model download is needed.
+These tests do not validate 7B GPU or multi-GPU training. The included
 `data/example_preferences.jsonl` is synthetic smoke data, not benchmark training data.
 
 ## Local backup

@@ -40,15 +40,15 @@ At eval time, send each prompt the same way: `[{"role": "user", "content": promp
 
 Lower `--max-length` first. If that isn't enough, the next step is 4-bit QLoRA, which isn't set up yet.
 
-## Continue with DPO
+## Independent DPO experiment
 
-After SFT completes, `DPO.py` defaults to this script's `ckpt/sft-lora` output:
+DPO runs independently from this SFT script. It creates a fresh LoRA on the selected
+model and reads conversational preference pairs from `data/example_preferences.jsonl`
+by default:
 
 ```bash
-python DPO.py --data data/dpo.jsonl --out ckpt/dpo-lora
+python dpo/DPO.py --model Qwen/Qwen2.5-7B-Instruct --out ckpt/dpo-lora
 ```
 
-For a different SFT output directory, pass `--adapter /path/to/sft-output`. DPO reads
-the base model from the adapter config and uses the exported SFT tokenizer. Its
-`sft_dpo_check.json` verifies that the initial policy and fixed reference match
-the supplied SFT weights, then checks that only the policy changed after training.
+The frozen base model serves as DPO's reference with LoRA disabled. See the root
+[README](../README.md#dpo) for data format, flags, and verification commands.

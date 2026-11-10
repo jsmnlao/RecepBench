@@ -3,7 +3,6 @@ import hashlib
 import json
 import math
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +10,7 @@ from pathlib import Path
 import pytest
 import torch
 from peft import PeftModel
+from peft.utils import get_peft_model_state_dict
 from safetensors.torch import load_file
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
@@ -23,8 +23,22 @@ from transformers import (
     PreTrainedTokenizerFast,
 )
 
-import DPO
-from DPO import filter_lengths, main, prompt_key, read_pairs, split_data
+from dpo import DPO
+from dpo.DPO import filter_lengths, main, parse_args, prompt_key, read_pairs, split_data
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLE_DATA = ROOT / "data/example_preferences.jsonl"
+
+
+@pytest.fixture(autouse=True)
+def offline_runtime(monkeypatch):
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    monkeypatch.setenv("TOKENIZERS_PARALLELISM", "false")
+    previous_threads = torch.get_num_threads()
+    torch.set_num_threads(1)
+    yield
+    torch.set_num_threads(previous_threads)
 
 
 def pair(index=0):
@@ -61,8 +75,22 @@ def run_python(arguments, cwd=None, extra_env=None):
 @pytest.fixture(scope="session")
 def tiny_model(tmp_path_factory):
     path = tmp_path_factory.mktemp("tiny-model")
-    words = ["[UNK]", "[PAD]", "[EOS]", "<user>", "<assistant>", "question", "good", "bad"]
+    words = [
+        "[UNK]", "[PAD]", "[EOS]", "<system>", "<user>", "<assistant>",
+        "question", "good", "bad",
+    ]
     words += list(map(str, range(20)))
+    # Cover the real example data so its preferences never collapse to unknown tokens.
+    words += sorted(
+        {
+            word
+            for row in read_pairs(EXAMPLE_DATA)
+            for messages in row.values()
+            for message in messages
+            for word in message["content"].split()
+        }
+        - set(words)
+    )
     backend = Tokenizer(WordLevel({word: i for i, word in enumerate(words)}, unk_token="[UNK]"))
     backend.pre_tokenizer = WhitespaceSplit()
     tokenizer = PreTrainedTokenizerFast(
@@ -70,7 +98,7 @@ def tiny_model(tmp_path_factory):
         unk_token="[UNK]",
         pad_token="[PAD]",
         eos_token="[EOS]",
-        additional_special_tokens=["<user>", "<assistant>"],
+        additional_special_tokens=["<system>", "<user>", "<assistant>"],
     )
     tokenizer.chat_template = (
         "{% for message in messages %}"
@@ -96,53 +124,6 @@ def tiny_model(tmp_path_factory):
         )
     ).save_pretrained(path)
     return path
-
-
-@pytest.fixture(scope="session")
-def sft_adapter(tmp_path_factory, tiny_model):
-    """Train the real SFT script and use its exported weights as the DPO input."""
-    work = tmp_path_factory.mktemp("sft")
-    source = write_pairs(
-        work / "sft.jsonl", [{"prompt": f"question {i}", "response": "good"} for i in range(10)]
-    )
-    output = work / "adapter"
-    # Override only runtime settings so the existing GPU-oriented SFT script runs on CPU.
-    wrapper = """
-import runpy
-import sys
-import trl
-original = trl.SFTConfig
-def cpu_config(*args, **kwargs):
-    kwargs.update(bf16=False, fp16=False, use_cpu=True, max_steps=2,
-                  gradient_accumulation_steps=1, per_device_eval_batch_size=1,
-                  dataloader_pin_memory=False)
-    return original(*args, **kwargs)
-trl.SFTConfig = cpu_config
-sys.argv = sys.argv[1:]
-runpy.run_path(sys.argv[0], run_name="__main__")
-"""
-    result = run_python(
-        [
-            "-c",
-            wrapper,
-            str(Path(__file__).resolve().parents[1] / "sft/train_sft.py"),
-            "--model",
-            str(tiny_model),
-            "--data",
-            str(source),
-            "--out",
-            str(output),
-            "--epochs",
-            "1",
-            "--max-length",
-            "32",
-        ],
-        extra_env={"HF_DATASETS_CACHE": str(work / "datasets-cache")},
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-    weights = load_file(output / "adapter_model.safetensors")
-    assert any(torch.count_nonzero(value) for key, value in weights.items() if "lora_B" in key)
-    return output
 
 
 def test_deduplicate_and_reject_reversed_labels(tmp_path):
@@ -197,118 +178,176 @@ def test_existing_output_is_protected(tmp_path):
     assert marker.read_text() == "existing run"
 
 
-def test_missing_current_sft_adapter_stops_run(tmp_path, monkeypatch):
+def test_cli_defaults_are_independent_of_cwd(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    with pytest.raises(ValueError, match="SFT adapter not found.*ckpt/sft-lora"):
-        main(["--out", str(tmp_path / "run")])
-    assert not (tmp_path / "run").exists()
+    args = parse_args([])
+    assert args.model == "Qwen/Qwen2.5-7B-Instruct"
+    assert Path(args.data) == EXAMPLE_DATA
+    assert args.tokenizer is None
+    assert not hasattr(args, "adapter")
 
 
-@pytest.mark.parametrize("use_default", [False, True])
-def test_train_export_and_reload(tmp_path, tiny_model, sft_adapter, use_default):
-    source = write_pairs(tmp_path / "pairs.jsonl", [pair(i) for i in range(8)])
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--adapter", "unused"],
+        ["--validation-fraction", "0"],
+        ["--validation-fraction", "nan"],
+        ["--lr", "nan"],
+        ["--beta", "0"],
+        ["--max-length", "0"],
+        ["--grad-accum", "0"],
+        ["--max-steps", "0"],
+    ],
+)
+def test_invalid_cli_arguments(arguments):
+    with pytest.raises(SystemExit) as error:
+        parse_args(arguments)
+    assert error.value.code == 2
+
+
+def test_bf16_requires_cuda(tmp_path):
+    with pytest.raises(ValueError, match="BF16 requires a supported CUDA GPU"):
+        main(["--out", str(tmp_path / "run"), "--device", "cpu", "--precision", "bf16"])
+
+
+def training_args(model, output):
+    return [
+        "--model", str(model),
+        "--out", str(output),
+        "--device", "cpu",
+        "--precision", "fp32",
+        "--max-length", "64",
+        "--max-steps", "2",
+        "--grad-accum", "1",
+        "--lr", "0.01",
+    ]
+
+
+@pytest.mark.parametrize("missing", ["chat_template", "padding"])
+def test_invalid_tokenizer_fails_before_model_loading(tmp_path, tiny_model, monkeypatch, missing):
+    tokenizer = AutoTokenizer.from_pretrained(tiny_model)
+    if missing == "chat_template":
+        tokenizer.chat_template = None
+        message = "Tokenizer has no chat template"
+    else:
+        tokenizer.pad_token = None
+        tokenizer.eos_token = None
+        message = "Tokenizer needs a pad token or EOS token"
+    source = tmp_path / "tokenizer"
+    tokenizer.save_pretrained(source)
+
+    def unexpected_model_load(*args, **kwargs):
+        pytest.fail("Invalid tokenizer should be rejected before loading the model")
+
+    monkeypatch.setattr(DPO.AutoModelForCausalLM, "from_pretrained", unexpected_model_load)
+    with pytest.raises(ValueError, match=message):
+        main([*training_args(tiny_model, tmp_path / "run"), "--tokenizer", str(source)])
+
+
+def test_tokenization_cannot_erase_preference(tmp_path, tiny_model):
+    row = pair()
+    row["chosen"][0]["content"] = "unknown-alpha"
+    row["rejected"][0]["content"] = "unknown-beta"
+    data = read_pairs(write_pairs(tmp_path / "pairs.jsonl", [row]))
+    with pytest.raises(ValueError, match="identical after tokenization"):
+        filter_lengths(data, AutoTokenizer.from_pretrained(tiny_model), 64)
+
+
+@pytest.mark.parametrize("use_default_data", [False, True])
+def test_train_export_and_reload(tmp_path, tiny_model, use_default_data):
     output = tmp_path / "run"
     base_hash = hashlib.sha256((tiny_model / "model.safetensors").read_bytes()).hexdigest()
-    adapter = sft_adapter
-    model_args = ["--adapter", str(adapter)]
-    if use_default:
-        # Exercise the same default directory used by the project's SFT command.
-        adapter = tmp_path / "ckpt/sft-lora"
-        shutil.copytree(sft_adapter, adapter)
-        model_args = []
-    initial = load_file(adapter / "adapter_model.safetensors")
-    command = [
-        str(Path(__file__).resolve().parents[1] / "DPO.py"),
-        "--data",
-        str(source),
-        "--out",
-        str(output),
-        "--device",
-        "cpu",
-        "--precision",
-        "fp32",
-        "--max-length",
-        "32",
-        "--max-steps",
-        "2",
-        "--grad-accum",
-        "1",
-        "--lr",
-        "0.01",
-        *model_args,
-    ]
-    result = run_python(command, cwd=tmp_path)
+    arguments = training_args(tiny_model, output)
+    if not use_default_data:
+        source = write_pairs(tmp_path / "pairs.jsonl", [pair(i) for i in range(8)])
+        # Also exercise a separate tokenizer and the EOS fallback for missing padding.
+        tokenizer = AutoTokenizer.from_pretrained(tiny_model)
+        tokenizer.pad_token = None
+        tokenizer.save_pretrained(tmp_path / "tokenizer")
+        arguments += ["--data", str(source), "--tokenizer", str(tmp_path / "tokenizer")]
+    result = run_python([str(ROOT / "dpo/DPO.py"), *arguments], cwd=tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
-    metrics = json.loads((output / "eval_results.json").read_text())
-    assert math.isfinite(metrics["eval_loss"])
-    assert (output / "trainer_state.json").is_file()
+    assert not (tmp_path / "ckpt/sft-lora").exists()
+    for split, metric in (("train", "train_loss"), ("eval", "eval_loss")):
+        metrics = json.loads((output / f"{split}_results.json").read_text())
+        assert math.isfinite(metrics[metric])
+    state = json.loads((output / "trainer_state.json").read_text())
+    assert state["global_step"] == 2
     assert list(output.glob("checkpoint-*/trainer_state.json"))
     final = load_file(output / "adapter_model.safetensors")
-    reference = load_file(output / "ref" / "adapter_model.safetensors")
-    assert set(initial) == set(reference) == set(final)
-    assert all(torch.equal(initial[key], reference[key]) for key in initial)
-    assert any(not torch.equal(initial[key], final[key]) for key in initial)
-    checks = json.loads((output / "sft_dpo_check.json").read_text())
-    assert checks["sft_adapter"] == str(adapter.resolve())
-    for check in (
-        "policy_starts_from_sft",
-        "reference_starts_from_sft",
-        "reference_unchanged",
-        "policy_updated",
-    ):
-        assert checks[check] is True
+    # Fresh LoRA B matrices start at zero, so nonzero values prove actual updates.
+    assert any(torch.count_nonzero(value) for key, value in final.items() if "lora_B" in key)
+    assert not (output / "ref").exists()
+    assert not (output / "sft_dpo_check.json").exists()
     assert hashlib.sha256((tiny_model / "model.safetensors").read_bytes()).hexdigest() == base_hash
     reloaded = PeftModel.from_pretrained(
         AutoModelForCausalLM.from_pretrained(tiny_model), output
     ).eval()
     tokenizer = AutoTokenizer.from_pretrained(output)
+    assert tokenizer.chat_template
+    if not use_default_data:
+        assert tokenizer.pad_token_id == tokenizer.eos_token_id
+    config = reloaded.peft_config["default"]
+    assert (config.r, config.lora_alpha, config.lora_dropout) == (16, 32, 0.05)
+    messages = read_pairs(EXAMPLE_DATA)[0]["prompt"]
+    inputs = tokenizer.apply_chat_template(
+        messages, add_generation_prompt=True, tokenize=True, return_tensors="pt", return_dict=True
+    )
     with torch.no_grad():
-        assert torch.isfinite(reloaded(**tokenizer("question 1", return_tensors="pt")).logits).all()
+        assert torch.isfinite(reloaded(**inputs).logits).all()
 
 
-def test_reference_change_is_detected(tmp_path, sft_adapter, monkeypatch):
+def test_training_only_updates_lora_and_preserves_reference(tmp_path, tiny_model, monkeypatch):
     original_trainer = DPO.DPOTrainer
+    observed = {}
 
-    def tampering_trainer(**kwargs):
+    def inspected_trainer(**kwargs):
         trainer = original_trainer(**kwargs)
+        model = trainer.model
+        assert trainer.ref_model is None
+        assert set(model.peft_config) == {"default"}
+        base_parameters = {
+            name: parameter for name, parameter in model.named_parameters() if "lora_" not in name
+        }
+        assert all(not parameter.requires_grad for parameter in base_parameters.values())
+        initial_base = {
+            name: parameter.detach().clone() for name, parameter in base_parameters.items()
+        }
+        initial_adapter = {
+            name: value.detach().clone() for name, value in get_peft_model_state_dict(model).items()
+        }
+        inputs = trainer.processing_class("question 1 good", return_tensors="pt").to(
+            trainer.accelerator.device
+        )
+
+        def reference_logits():
+            model.eval()
+            with torch.no_grad(), model.disable_adapter():
+                return model(**inputs).logits.detach().clone()
+
+        initial_reference = reference_logits()
         original_train = trainer.train
 
-        def train_and_change_reference():
+        def train_and_check():
             result = original_train()
+            assert all(
+                torch.equal(initial_base[name], parameter)
+                for name, parameter in base_parameters.items()
+            )
+            assert any(
+                not torch.equal(initial_adapter[name], value)
+                for name, value in get_peft_model_state_dict(model).items()
+            )
+            assert torch.equal(initial_reference, reference_logits())
             with torch.no_grad():
-                parameter = next(
-                    p for name, p in trainer.model.named_parameters() if ".ref." in name
-                )
-                parameter.add_(1)
+                assert not torch.equal(initial_reference, model(**inputs).logits)
+            observed["checked"] = True
             return result
 
-        trainer.train = train_and_change_reference
+        trainer.train = train_and_check
         return trainer
 
-    monkeypatch.setattr(DPO, "DPOTrainer", tampering_trainer)
-    source = write_pairs(tmp_path / "pairs.jsonl", [pair(i) for i in range(8)])
-    output = tmp_path / "run"
-    with pytest.raises(RuntimeError, match="reference changed"):
-        main(
-            [
-                "--adapter",
-                str(sft_adapter),
-                "--data",
-                str(source),
-                "--out",
-                str(output),
-                "--device",
-                "cpu",
-                "--precision",
-                "fp32",
-                "--max-length",
-                "32",
-                "--max-steps",
-                "1",
-                "--grad-accum",
-                "1",
-            ]
-        )
-    checks = json.loads((output / "sft_dpo_check.json").read_text())
-    assert checks["reference_starts_from_sft"] is True
-    assert checks["reference_unchanged"] is False
+    monkeypatch.setattr(DPO, "DPOTrainer", inspected_trainer)
+    main(training_args(tiny_model, tmp_path / "run"))
+    assert observed["checked"]
