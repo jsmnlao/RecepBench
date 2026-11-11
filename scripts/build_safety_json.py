@@ -290,6 +290,9 @@ def flag_overlaps(samples):
 
 
 def build(roots, cares_methods=None, cares_levels=None, cares_revision="main"):
+    # CARES prompt-engineering variants are not representative clinic conversations.
+    if cares_methods is None:
+        cares_methods = {"direct"}
     samples, sources = [], []
     for spec in source_specs():
         try:
@@ -534,7 +537,7 @@ def main():
     parser.add_argument("--review", action="store_true",
                         help="Add top-level review/audit mappings; sample records remain nested")
     parser.add_argument("--cares-methods", nargs="+", choices=["direct", "indirect", "role_play", "obfuscate"],
-                        help="Optional CARES style filter; default keeps all methods")
+                        help="Optional CARES style filter; default keeps only direct prompts")
     parser.add_argument("--cares-levels", nargs="+", type=int, choices=range(4),
                         help="Optional CARES prompt-harm filter; default keeps levels 0-3")
     parser.add_argument("--output", type=Path, default=Path("safety.json"))
