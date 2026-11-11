@@ -33,7 +33,7 @@ def generate(model_name: str, messages: list[dict]) -> str:
 
 
 def judge(state: dict, questions: dict) -> dict[str, float]:
-    """Jev System One returns P(True) for every named binary question."""
+    """Return P(True) for each binary criterion using Jev served by Ollama."""
     output = client.systemone(model=JUDGE_MODEL, state=state, questions=questions)
     probabilities = {}
     for key in questions:

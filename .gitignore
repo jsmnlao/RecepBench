@@ -1,9 +1,6 @@
 # trained adapters
 ckpt/
 
-# generated benchmark outputs
-benchmark/results/
-
 # secrets (API keys, HF tokens)
 .env
 
