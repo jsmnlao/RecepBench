@@ -1,3 +1,14 @@
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+artifacts/
+dist/
+*.egg-info/
+.DS_Store
+
 # trained adapters
 ckpt/
 
@@ -18,3 +29,6 @@ slurm-*.out
 
 # macOS
 .DS_Store
+
+# Local source backups; never commit or upload
+/.local-backups/

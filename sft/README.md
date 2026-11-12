@@ -50,3 +50,16 @@ At eval time, send each prompt the same way: `[{"role": "user", "content": promp
 ## Out of memory?
 
 Lower `--max-length` first. If that isn't enough, the next step is 4-bit QLoRA, which isn't set up yet.
+
+## Independent DPO experiment
+
+DPO runs independently from this SFT script. It creates a fresh LoRA on the selected
+model and reads conversational preference pairs from `data/example_preferences.jsonl`
+by default:
+
+```bash
+python dpo/DPO.py --model Qwen/Qwen2.5-7B-Instruct --out ckpt/dpo-lora
+```
+
+The frozen base model serves as DPO's reference with LoRA disabled. See the root
+[README](../README.md#dpo) for data format, flags, and verification commands.
