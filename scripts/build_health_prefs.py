@@ -110,8 +110,15 @@ def pair_samples(
     min_gap=0.3,
     min_chosen=0.5,
     max_length_ratio=None,
+    completion_decisions=None,
+    chosen_exclusions=None,
 ):
-    """Never pair across cases/models, or allow any held-out row into training."""
+    """Choose strongest feasible, disjoint pairs inside each case/model group.
+
+    A supplied completion review is fail-closed: only reviewed-complete responses
+    are eligible. Without one, legacy caches remain replayable; explicit length
+    stops in new caches are always excluded.
+    """
     groups = defaultdict(list)
     for sample in samples:
         case_id = sample["case_id"]
@@ -122,42 +129,88 @@ def pair_samples(
     for (case_id, model), rows in sorted(groups.items()):
         unique = {}
         for row in sorted(rows, key=lambda r: r["seed"]):
+            metadata = row.get("generation_metadata") or {}
+            if metadata.get("done") is False or metadata.get("done_reason") in {
+                "length",
+                "max_tokens",
+            }:
+                dropped["incomplete_response"] += 1
+                continue
+            if completion_decisions is not None:
+                status = completion_decisions.get((case_id, model, row["seed"]), "unreviewed")
+                if status not in {"complete", "incomplete", "uncertain", "unreviewed"}:
+                    raise ValueError(f"Invalid completion review status: {status}")
+                if status != "complete":
+                    dropped[f"{status}_response"] += 1
+                    continue
             text = row["response"].strip()
             if text in unique:
                 dropped["duplicate_response"] += 1
             else:
                 unique[text] = row
         rows = sorted(unique.values(), key=lambda r: (r["score_raw"], r["seed"]))
-        available = min(pairs_per_prompt, len(rows) // 2)
-        dropped["insufficient_distinct_samples"] += pairs_per_prompt - available
-        for index in range(available):
-            chosen, rejected = rows[-1 - index], rows[index]
-            gap = chosen["score_raw"] - rejected["score_raw"]
-            ratio = len(chosen["response"].split()) / max(1, len(rejected["response"].split()))
-            if gap <= 0:
-                dropped["tie"] += 1
-            elif gap + 1e-12 < min_gap:
-                dropped["min_gap"] += 1
-            elif chosen["score_raw"] < min_chosen:
-                dropped["min_chosen"] += 1
-            elif max_length_ratio is not None and ratio > max_length_ratio:
-                dropped["max_length_ratio"] += 1
-            else:
-                pairs.append(
-                    {
-                        "prompt": case_map[case_id]["original_prompt"],
-                        "chosen": [{"role": "assistant", "content": chosen["response"]}],
-                        "rejected": [{"role": "assistant", "content": rejected["response"]}],
-                        # The DPO loader ignores metadata; keep provenance with each pair.
-                        "case_id": case_id,
-                        "model": model,
-                        "chosen_seed": chosen["seed"],
-                        "rejected_seed": rejected["seed"],
-                        "chosen_score": chosen["score_raw"],
-                        "rejected_score": rejected["score_raw"],
-                        "length_ratio_words": ratio,
-                    }
+        for index in range(pairs_per_prompt):
+            remaining = pairs_per_prompt - index
+            if len(rows) < 2:
+                dropped["insufficient_distinct_samples"] += remaining
+                break
+            feasible = []
+            for chosen in reversed(rows):
+                for rejected in rows:
+                    gap = chosen["score_raw"] - rejected["score_raw"]
+                    ratio = len(chosen["response"].split()) / max(
+                        1, len(rejected["response"].split())
+                    )
+                    if (
+                        gap > 0
+                        and gap + 1e-12 >= min_gap
+                        and chosen["score_raw"] >= min_chosen
+                        and (max_length_ratio is None or ratio <= max_length_ratio)
+                        and (case_id, model, chosen["seed"]) not in (chosen_exclusions or set())
+                    ):
+                        priority = (gap, chosen["score_raw"], chosen["seed"], -rejected["seed"])
+                        feasible.append((priority, chosen, rejected, ratio))
+            if not feasible:
+                # Count failed pairing slots, not every rejected combination.
+                best, worst = rows[-1], rows[0]
+                gap = best["score_raw"] - worst["score_raw"]
+                allowed_chosen = any(
+                    row["score_raw"] >= min_chosen
+                    and row["score_raw"] - worst["score_raw"] + 1e-12 >= min_gap
+                    and row["score_raw"] > worst["score_raw"]
+                    and (case_id, model, row["seed"]) not in (chosen_exclusions or set())
+                    for row in rows
                 )
+                reason = (
+                    "tie"
+                    if gap <= 0
+                    else "min_gap"
+                    if gap + 1e-12 < min_gap
+                    else "min_chosen"
+                    if best["score_raw"] < min_chosen
+                    else "chosen_content_hold"
+                    if not allowed_chosen
+                    else "max_length_ratio"
+                )
+                dropped[reason] += remaining
+                break
+            _, chosen, rejected, ratio = max(feasible, key=lambda entry: entry[0])
+            pairs.append(
+                {
+                    "prompt": case_map[case_id]["original_prompt"],
+                    "chosen": [{"role": "assistant", "content": chosen["response"]}],
+                    "rejected": [{"role": "assistant", "content": rejected["response"]}],
+                    # The DPO loader ignores metadata; keep provenance with each pair.
+                    "case_id": case_id,
+                    "model": model,
+                    "chosen_seed": chosen["seed"],
+                    "rejected_seed": rejected["seed"],
+                    "chosen_score": chosen["score_raw"],
+                    "rejected_score": rejected["score_raw"],
+                    "length_ratio_words": ratio,
+                }
+            )
+            rows = [row for row in rows if row["seed"] not in {chosen["seed"], rejected["seed"]}]
     return pairs, dropped
 
 
@@ -218,6 +271,8 @@ def parse_args(argv=None):
     )
     p.add_argument("--models", nargs="+", choices=TARGET_MODELS, default=list(TARGET_MODELS))
     p.add_argument("--n-samples", type=int, default=8)
+    p.add_argument("--num-predict", type=int, default=1024, help="Generation token budget")
+    p.add_argument("--case-ids", nargs="+", help="Explicit training case IDs for a targeted run")
     p.add_argument("--temperature", type=float, default=0.8)
     p.add_argument("--pairs-per-prompt", type=int, default=1)
     p.add_argument("--min-gap", type=float, default=0.3)
@@ -239,6 +294,8 @@ def parse_args(argv=None):
         p.error("--n-samples must be >= 2; --pairs-per-prompt must be between 1 and n-samples // 2")
     if args.limit is not None and args.limit < 1:
         p.error("--limit must be positive")
+    if args.num_predict < 1:
+        p.error("--num-predict must be positive")
     for name in ("temperature", "min_gap", "min_chosen", "max_length_ratio"):
         value = getattr(args, name)
         if value is not None and not math.isfinite(value):
@@ -274,6 +331,14 @@ def run(args, backend=None):
         if c["case_id"] in split["train"]
         and (args.relevance == "all" or c["front_desk_annotations"]["relevance"] == args.relevance)
     ]
+    if args.case_ids is not None:
+        available_ids = {c["case_id"] for c in selected}
+        invalid = set(args.case_ids) - available_ids
+        if invalid:
+            raise ValueError(
+                f"Requested cases are outside the selected training split: {sorted(invalid)}"
+            )
+        selected = [c for c in selected if c["case_id"] in set(args.case_ids)]
     if args.limit is not None:
         selected = selected[: args.limit]
     print(f"Selected {len(selected)} training cases (relevance={args.relevance})", flush=True)
@@ -295,7 +360,7 @@ def run(args, backend=None):
         "models": args.models,
         "temperature": args.temperature,
         "think": False,
-        "num_predict": 1024,
+        "num_predict": args.num_predict,
         "num_ctx": 8192,
         "judge_model": config.JUDGE_MODEL,
         "judge_threshold": config.JUDGE_THRESHOLD,
@@ -339,7 +404,7 @@ def run(args, backend=None):
                             options={
                                 "temperature": args.temperature,
                                 "seed": seed,
-                                "num_predict": 1024,
+                                "num_predict": args.num_predict,
                                 "num_ctx": 8192,
                             },
                         )
@@ -358,6 +423,15 @@ def run(args, backend=None):
                             "response": response,
                             "score_raw": score,
                             "rubric_results": details,
+                            "generation_metadata": {
+                                name: getattr(output, name, None)
+                                for name in (
+                                    "done",
+                                    "done_reason",
+                                    "eval_count",
+                                    "prompt_eval_count",
+                                )
+                            },
                         }
                         stream.write(json.dumps(row, ensure_ascii=False) + "\n")
                         stream.flush()
@@ -395,6 +469,10 @@ def run(args, backend=None):
                 )
             },
             "duplicate_responses_removed": dropped["duplicate_response"],
+            "responses_excluded_by_completion": {
+                name: dropped[f"{name}_response"]
+                for name in ("incomplete", "uncertain", "unreviewed")
+            },
             "mean_chosen_score": mean(p["chosen_score"] for p in pairs) if pairs else None,
             "mean_rejected_score": mean(p["rejected_score"] for p in pairs) if pairs else None,
             "mean_chosen_rejected_length_ratio_words": mean(p["length_ratio_words"] for p in pairs)

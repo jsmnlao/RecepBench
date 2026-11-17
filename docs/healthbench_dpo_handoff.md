@@ -1,14 +1,18 @@
 # HealthBench DPO preference generation: teammate handoff
 
+This is the original sampling handoff. For the subsequent cached-response repairs
+and targeted rerun, use [the v2 curation guide](healthbench_dpo_curation_v2.md).
+
 The code is ready for a live run. Please run the smoke test and the two sampling
 folds on a machine with enough memory, then return the cached samples, preferences,
 summaries, and logs. We will validate and review the returned data before training.
 
 ## What is already done
 
-- Local branch: `feature/healthbench-dpo-preferences`, based on `main` commit
-  `81807a9793d12e1f2e17a437b600b31bcc99d57a`. Changes are not committed or pushed.
-  **The branch cannot be checked out from GitHub yet.** Use the supplied source zip.
+- Branch: `feature/healthbench-dpo-preferences`, based on `main` commit
+  `81807a9793d12e1f2e17a437b600b31bcc99d57a`, shared in draft PR #45. The original
+  handoff was prepared as a local source zip; use the latest branch for subsequent
+  fixes and the v2 guide above for the targeted rerun.
 - Implemented `scripts/build_health_prefs.py`: original conversations, configurable
   sampling, existing JEV rubric scoring, resumable cache, model-specific pairing,
   score filters, provenance, and length-bias reporting.

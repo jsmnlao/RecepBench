@@ -66,6 +66,14 @@ thinking off, 1,024 output tokens, 8,192 context tokens. Fold 0 needs 160 respon
 judged; fold 1 needs 144. Scoring is the slow part. `--models` can restrict a new run
 to one target, and `--limit` limits the selected training cases.
 
+For a targeted regeneration, `--case-ids HB-...` selects explicit cases inside the
+active training half, and `--num-predict 2048` increases the generation budget.
+The default budget remains 1024; benchmark evaluation settings are unchanged.
+Always use a fresh output directory for a changed budget or case selection. New
+cache rows record `generation_metadata.done`, `done_reason`, `eval_count`, and
+`prompt_eval_count`. Explicit length stops are excluded from pairing. Original
+returned caches have no such metadata; it cannot be reconstructed retrospectively.
+
 Each model produces `dpo_health_qwen3.5-9b.jsonl` or `dpo_health_gemma4-e4b.jsonl`.
 Each line has conversational `prompt`, `chosen`, and `rejected` lists, plus provenance
 (`case_id`, model, seeds, scores, word-length ratio). The DPO loader ignores these
@@ -82,10 +90,12 @@ versions throughout a run; tags and server URLs alone cannot detect replaced wei
 
 ## Pair selection and reporting
 
-Default: best versus worst distinct response, chosen score ≥ 0.5 and score gap ≥ 0.3.
-Ties and identical replies are excluded. `--pairs-per-prompt k` pairs the top k with
-the bottom k, without reusing a sample within that group. It cannot exceed half of
-`--n-samples`. Additional distinct responses can still be insufficient after deduplication.
+Default: choose the qualifying distinct-response pair with the largest score gap,
+chosen score ≥ 0.5 and gap ≥ 0.3. Ties and identical replies are excluded. Apply the
+optional length filter **before** selection so a valid alternative can replace an
+imbalanced extreme pair. `--pairs-per-prompt k` repeats selection without reusing
+samples within the case/model group. It cannot exceed half of `--n-samples`.
+Additional distinct responses can still be insufficient after deduplication.
 
 To change pairing thresholds without calling Ollama:
 
@@ -121,3 +131,21 @@ The mocked pipeline test uses the real rubric-scoring functions and DPO reader,
 checks original conversations and held-out exclusion, and verifies cache resumption
 and configuration protection. It never calls Ollama. Safety-prompt preference pairs,
 MLX string conversion, and DPO training are outside this builder's scope.
+
+## Reviewed cache curation
+
+`curate_health_prefs.py` creates a separately frozen pilot candidate set from the
+returned original caches. See [the v2 review and rerun guide](../docs/healthbench_dpo_curation_v2.md).
+It requires a source-bound completion decision for every response, holds the gap
+at 0.3 and minimum chosen score at 0.5, caps chosen/rejected word length at 2, and
+respects explicit chosen-side content exclusions. No original text is edited.
+
+```bash
+.venv/bin/python scripts/curate_health_prefs.py
+.venv/bin/python scripts/curate_health_prefs.py --verify
+```
+
+Inputs default to `dpo-health-results/artifacts/dpo-health-handoff`. Outputs default
+to `data/dpo_health_curated_v2/` and refuse overwriting. The completion review is
+`data/dpo_health_completion_review_v2.json`. Completion screening is separate from
+clinical/factual approval; the small dataset remains a pipeline pilot.
