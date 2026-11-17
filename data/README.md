@@ -61,6 +61,28 @@ Use `case_id` to join `health.json` → `cases` with `rubrics.json` → `case_ru
 
 Task classifications, selection reasons, paraphrases, and adapted chatbot prompts were added for this project. This subset was **manually selected** and is not an exhaustive collection of receptionist-related cases.
 
+## DPO training and held-out evaluation
+
+The HealthBench preference-building experiment reassigns the 34 `HB-*` cases into
+two fixed halves in `dpo_health_split.json`. Its `train` and `heldout` lists describe
+**fold 0**, generated with seed 42, stratified by relevance and category where possible.
+Each half contains 17 cases. Fold 0 has 10 direct training cases; fold 1 has 9.
+`--fold 1` swaps the lists in memory without rewriting the canonical split file.
+
+For each fold, only its training cases may generate DPO preference pairs. Evaluate
+that fold's trained model **only on its held-out IDs**. Two-fold evaluation requires
+two independently trained adapters per target model; do not combine both folds'
+training pairs and report held-out performance on these same 34 cases. The existing
+all-case benchmark results remain exploratory baseline results, not held-out DPO
+results. The benchmark's default runner still selects all cases: evaluators must
+apply the saved split when constructing their evaluation input. Keep any DPO
+training/validation subdivision inside the fold's training half.
+
+See [the preference builder instructions](../scripts/README.md) for generation,
+resuming, pairing, output provenance, and checks. Default training includes only
+`direct` cases; using original HealthBench rubrics still does not establish
+receptionist-role compliance or privacy safety. Review selected answers before training.
+
 ## Important Notes
 
 1. **Chatbot-only scope:** No tool calling, EHR operations, or actual appointment-booking actions are included.
