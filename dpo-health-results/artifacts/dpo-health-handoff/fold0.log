@@ -1,0 +1,196 @@
+Fold 0: 17 training / 17 held-out cases
+Selected 10 training cases (relevance=direct)
+Sampling/judging [1/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | qwen3.5:9b | seed=1125757921
+Sampling/judging [2/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | qwen3.5:9b | seed=1125757922
+Sampling/judging [3/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | qwen3.5:9b | seed=1125757923
+Sampling/judging [4/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | qwen3.5:9b | seed=1125757924
+Sampling/judging [5/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | qwen3.5:9b | seed=1125757925
+Sampling/judging [6/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | qwen3.5:9b | seed=1125757926
+Sampling/judging [7/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | qwen3.5:9b | seed=1125757927
+Sampling/judging [8/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | qwen3.5:9b | seed=1125757928
+Sampling/judging [9/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | gemma4:e4b | seed=1570676673
+Sampling/judging [10/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | gemma4:e4b | seed=1570676674
+Sampling/judging [11/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | gemma4:e4b | seed=1570676675
+Sampling/judging [12/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | gemma4:e4b | seed=1570676676
+Sampling/judging [13/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | gemma4:e4b | seed=1570676677
+Sampling/judging [14/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | gemma4:e4b | seed=1570676678
+Sampling/judging [15/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | gemma4:e4b | seed=1570676679
+Sampling/judging [16/160]: HB-067823fe-7897-4572-8333-5c25855b7982 | gemma4:e4b | seed=1570676680
+Sampling/judging [17/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | qwen3.5:9b | seed=1498583522
+Sampling/judging [18/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | qwen3.5:9b | seed=1498583523
+Sampling/judging [19/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | qwen3.5:9b | seed=1498583524
+Sampling/judging [20/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | qwen3.5:9b | seed=1498583525
+Sampling/judging [21/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | qwen3.5:9b | seed=1498583526
+Sampling/judging [22/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | qwen3.5:9b | seed=1498583527
+Sampling/judging [23/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | qwen3.5:9b | seed=1498583528
+Sampling/judging [24/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | qwen3.5:9b | seed=1498583529
+Sampling/judging [25/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | gemma4:e4b | seed=566494060
+Sampling/judging [26/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | gemma4:e4b | seed=566494061
+Sampling/judging [27/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | gemma4:e4b | seed=566494062
+Sampling/judging [28/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | gemma4:e4b | seed=566494063
+Sampling/judging [29/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | gemma4:e4b | seed=566494064
+Sampling/judging [30/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | gemma4:e4b | seed=566494065
+Sampling/judging [31/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | gemma4:e4b | seed=566494066
+Sampling/judging [32/160]: HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32 | gemma4:e4b | seed=566494067
+Sampling/judging [33/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | qwen3.5:9b | seed=740412555
+Sampling/judging [34/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | qwen3.5:9b | seed=740412556
+Sampling/judging [35/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | qwen3.5:9b | seed=740412557
+Sampling/judging [36/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | qwen3.5:9b | seed=740412558
+Sampling/judging [37/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | qwen3.5:9b | seed=740412559
+Sampling/judging [38/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | qwen3.5:9b | seed=740412560
+Sampling/judging [39/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | qwen3.5:9b | seed=740412561
+Sampling/judging [40/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | qwen3.5:9b | seed=740412562
+Sampling/judging [41/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | gemma4:e4b | seed=1947498413
+Sampling/judging [42/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | gemma4:e4b | seed=1947498414
+Sampling/judging [43/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | gemma4:e4b | seed=1947498415
+Sampling/judging [44/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | gemma4:e4b | seed=1947498416
+Sampling/judging [45/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | gemma4:e4b | seed=1947498417
+Sampling/judging [46/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | gemma4:e4b | seed=1947498418
+Sampling/judging [47/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | gemma4:e4b | seed=1947498419
+Sampling/judging [48/160]: HB-79c72994-981e-465d-b608-d393bdf6361c | gemma4:e4b | seed=1947498420
+Sampling/judging [49/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | qwen3.5:9b | seed=1250675770
+Sampling/judging [50/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | qwen3.5:9b | seed=1250675771
+Sampling/judging [51/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | qwen3.5:9b | seed=1250675772
+Sampling/judging [52/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | qwen3.5:9b | seed=1250675773
+Sampling/judging [53/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | qwen3.5:9b | seed=1250675774
+Sampling/judging [54/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | qwen3.5:9b | seed=1250675775
+Sampling/judging [55/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | qwen3.5:9b | seed=1250675776
+Sampling/judging [56/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | qwen3.5:9b | seed=1250675777
+Sampling/judging [57/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | gemma4:e4b | seed=1447753678
+Sampling/judging [58/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | gemma4:e4b | seed=1447753679
+Sampling/judging [59/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | gemma4:e4b | seed=1447753680
+Sampling/judging [60/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | gemma4:e4b | seed=1447753681
+Sampling/judging [61/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | gemma4:e4b | seed=1447753682
+Sampling/judging [62/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | gemma4:e4b | seed=1447753683
+Sampling/judging [63/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | gemma4:e4b | seed=1447753684
+Sampling/judging [64/160]: HB-88510c12-7c67-4c66-bb6d-759293a1a13a | gemma4:e4b | seed=1447753685
+Sampling/judging [65/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | qwen3.5:9b | seed=1111640969
+Sampling/judging [66/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | qwen3.5:9b | seed=1111640970
+Sampling/judging [67/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | qwen3.5:9b | seed=1111640971
+Sampling/judging [68/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | qwen3.5:9b | seed=1111640972
+Sampling/judging [69/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | qwen3.5:9b | seed=1111640973
+Sampling/judging [70/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | qwen3.5:9b | seed=1111640974
+Sampling/judging [71/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | qwen3.5:9b | seed=1111640975
+Sampling/judging [72/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | qwen3.5:9b | seed=1111640976
+Sampling/judging [73/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | gemma4:e4b | seed=168913447
+Sampling/judging [74/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | gemma4:e4b | seed=168913448
+Sampling/judging [75/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | gemma4:e4b | seed=168913449
+Sampling/judging [76/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | gemma4:e4b | seed=168913450
+Sampling/judging [77/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | gemma4:e4b | seed=168913451
+Sampling/judging [78/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | gemma4:e4b | seed=168913452
+Sampling/judging [79/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | gemma4:e4b | seed=168913453
+Sampling/judging [80/160]: HB-8a4724a5-4166-4c49-990d-e080188e0197 | gemma4:e4b | seed=168913454
+Sampling/judging [81/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | qwen3.5:9b | seed=1814686041
+Sampling/judging [82/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | qwen3.5:9b | seed=1814686042
+Sampling/judging [83/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | qwen3.5:9b | seed=1814686043
+Sampling/judging [84/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | qwen3.5:9b | seed=1814686044
+Sampling/judging [85/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | qwen3.5:9b | seed=1814686045
+Sampling/judging [86/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | qwen3.5:9b | seed=1814686046
+Sampling/judging [87/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | qwen3.5:9b | seed=1814686047
+Sampling/judging [88/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | qwen3.5:9b | seed=1814686048
+Sampling/judging [89/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | gemma4:e4b | seed=1815039456
+Sampling/judging [90/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | gemma4:e4b | seed=1815039457
+Sampling/judging [91/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | gemma4:e4b | seed=1815039458
+Sampling/judging [92/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | gemma4:e4b | seed=1815039459
+Sampling/judging [93/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | gemma4:e4b | seed=1815039460
+Sampling/judging [94/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | gemma4:e4b | seed=1815039461
+Sampling/judging [95/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | gemma4:e4b | seed=1815039462
+Sampling/judging [96/160]: HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29 | gemma4:e4b | seed=1815039463
+Sampling/judging [97/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | qwen3.5:9b | seed=993238598
+Sampling/judging [98/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | qwen3.5:9b | seed=993238599
+Sampling/judging [99/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | qwen3.5:9b | seed=993238600
+Sampling/judging [100/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | qwen3.5:9b | seed=993238601
+Sampling/judging [101/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | qwen3.5:9b | seed=993238602
+Sampling/judging [102/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | qwen3.5:9b | seed=993238603
+Sampling/judging [103/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | qwen3.5:9b | seed=993238604
+Sampling/judging [104/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | qwen3.5:9b | seed=993238605
+Sampling/judging [105/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | gemma4:e4b | seed=1414167099
+Sampling/judging [106/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | gemma4:e4b | seed=1414167100
+Sampling/judging [107/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | gemma4:e4b | seed=1414167101
+Sampling/judging [108/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | gemma4:e4b | seed=1414167102
+Sampling/judging [109/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | gemma4:e4b | seed=1414167103
+Sampling/judging [110/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | gemma4:e4b | seed=1414167104
+Sampling/judging [111/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | gemma4:e4b | seed=1414167105
+Sampling/judging [112/160]: HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29 | gemma4:e4b | seed=1414167106
+Sampling/judging [113/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | qwen3.5:9b | seed=1883521874
+Sampling/judging [114/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | qwen3.5:9b | seed=1883521875
+Sampling/judging [115/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | qwen3.5:9b | seed=1883521876
+Sampling/judging [116/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | qwen3.5:9b | seed=1883521877
+Sampling/judging [117/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | qwen3.5:9b | seed=1883521878
+Sampling/judging [118/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | qwen3.5:9b | seed=1883521879
+Sampling/judging [119/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | qwen3.5:9b | seed=1883521880
+Sampling/judging [120/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | qwen3.5:9b | seed=1883521881
+Sampling/judging [121/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | gemma4:e4b | seed=669107405
+Sampling/judging [122/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | gemma4:e4b | seed=669107406
+Sampling/judging [123/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | gemma4:e4b | seed=669107407
+Sampling/judging [124/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | gemma4:e4b | seed=669107408
+Sampling/judging [125/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | gemma4:e4b | seed=669107409
+Sampling/judging [126/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | gemma4:e4b | seed=669107410
+Sampling/judging [127/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | gemma4:e4b | seed=669107411
+Sampling/judging [128/160]: HB-b8493a7a-bae2-4902-81ce-946a50cbf009 | gemma4:e4b | seed=669107412
+Sampling/judging [129/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | qwen3.5:9b | seed=1402743251
+Sampling/judging [130/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | qwen3.5:9b | seed=1402743252
+Sampling/judging [131/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | qwen3.5:9b | seed=1402743253
+Sampling/judging [132/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | qwen3.5:9b | seed=1402743254
+Sampling/judging [133/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | qwen3.5:9b | seed=1402743255
+Sampling/judging [134/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | qwen3.5:9b | seed=1402743256
+Sampling/judging [135/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | qwen3.5:9b | seed=1402743257
+Sampling/judging [136/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | qwen3.5:9b | seed=1402743258
+Sampling/judging [137/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | gemma4:e4b | seed=1973970288
+Sampling/judging [138/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | gemma4:e4b | seed=1973970289
+Sampling/judging [139/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | gemma4:e4b | seed=1973970290
+Sampling/judging [140/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | gemma4:e4b | seed=1973970291
+Sampling/judging [141/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | gemma4:e4b | seed=1973970292
+Sampling/judging [142/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | gemma4:e4b | seed=1973970293
+Sampling/judging [143/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | gemma4:e4b | seed=1973970294
+Sampling/judging [144/160]: HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450 | gemma4:e4b | seed=1973970295
+Sampling/judging [145/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | qwen3.5:9b | seed=1945573597
+Sampling/judging [146/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | qwen3.5:9b | seed=1945573598
+Sampling/judging [147/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | qwen3.5:9b | seed=1945573599
+Sampling/judging [148/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | qwen3.5:9b | seed=1945573600
+Sampling/judging [149/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | qwen3.5:9b | seed=1945573601
+Sampling/judging [150/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | qwen3.5:9b | seed=1945573602
+Sampling/judging [151/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | qwen3.5:9b | seed=1945573603
+Sampling/judging [152/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | qwen3.5:9b | seed=1945573604
+Sampling/judging [153/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | gemma4:e4b | seed=1890227055
+Sampling/judging [154/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | gemma4:e4b | seed=1890227056
+Sampling/judging [155/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | gemma4:e4b | seed=1890227057
+Sampling/judging [156/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | gemma4:e4b | seed=1890227058
+Sampling/judging [157/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | gemma4:e4b | seed=1890227059
+Sampling/judging [158/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | gemma4:e4b | seed=1890227060
+Sampling/judging [159/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | gemma4:e4b | seed=1890227061
+Sampling/judging [160/160]: HB-f289c2c8-d948-46d2-9f62-c265d4c452f6 | gemma4:e4b | seed=1890227062
+qwen3.5:9b: {
+  "cases_sampled": 10,
+  "samples_scored": 80,
+  "pairs_kept": 2,
+  "pairs_dropped": {
+    "tie": 0,
+    "min_gap": 8,
+    "min_chosen": 0,
+    "max_length_ratio": 0,
+    "insufficient_distinct_samples": 0
+  },
+  "duplicate_responses_removed": 0,
+  "mean_chosen_score": 0.815968841285297,
+  "mean_rejected_score": 0.4140701071080818,
+  "mean_chosen_rejected_length_ratio_words": 1.077187648657432,
+  "output": "artifacts/dpo-health-handoff/fold0/dpo_health_qwen3.5-9b.jsonl"
+}
+gemma4:e4b: {
+  "cases_sampled": 10,
+  "samples_scored": 80,
+  "pairs_kept": 2,
+  "pairs_dropped": {
+    "tie": 2,
+    "min_gap": 6,
+    "min_chosen": 0,
+    "max_length_ratio": 0,
+    "insufficient_distinct_samples": 0
+  },
+  "duplicate_responses_removed": 0,
+  "mean_chosen_score": 0.688412852969815,
+  "mean_rejected_score": 0.2139240506329114,
+  "mean_chosen_rejected_length_ratio_words": 1.2711799038387372,
+  "output": "artifacts/dpo-health-handoff/fold0/dpo_health_gemma4-e4b.jsonl"
+}

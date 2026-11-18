@@ -132,6 +132,10 @@ checks original conversations and held-out exclusion, and verifies cache resumpt
 and configuration protection. It never calls Ollama. Safety-prompt preference pairs,
 MLX string conversion, and DPO training are outside this builder's scope.
 
+GitHub Actions runs the offline tests and lint on PR updates, verifies frozen
+outputs, reproduces them from the versioned returned caches, and checks the actual
+DPO data loader. CI uses CPU libraries and requires no Ollama server or model weights.
+
 ## Reviewed cache curation
 
 `curate_health_prefs.py` creates a separately frozen pilot candidate set from the

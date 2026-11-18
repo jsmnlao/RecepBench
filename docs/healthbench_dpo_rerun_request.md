@@ -1,3 +1,7 @@
+**Optional request template:** use only if the DPO owner wants additional recovery.
+The preference-builder task can finish with the current 12-pair pilot; this rerun
+is not a prerequisite for PR review or merging the implementation.
+
 Hi! I finished reviewing and curating the cached results. We can repair the other
 flagged pairs locally, so there is no need to rerun the full dataset.
 

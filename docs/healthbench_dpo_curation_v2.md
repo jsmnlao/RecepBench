@@ -75,15 +75,20 @@ review decisions, use a new manifest/version and fresh output directory, rather
 than editing the frozen preferences. The curation command rejects stale or partial
 reviews, source edits, split changes, and inconsistent cached score arithmetic.
 
-## Targeted teammate rerun: 16 responses, not the full dataset
+## Optional follow-up: targeted rerun of 16 responses
+
+This rerun is **not required to finish the preference-builder task or review this
+PR**. The affected pairs are excluded from the 12-pair pilot. Run it only if the
+DPO owner wants to try recovering candidates for that scenario.
 
 Update to the latest `feature/healthbench-dpo-preferences` branch in PR #45 to get
 `--case-ids`, `--num-predict`, and stop-metadata capture. The original sampling
 commit does not have these flags. A local handoff zip is also available. The same
 model tags/digests and JEV judge apply.
 
-Only case `HB-f832bdf1-b4d0-4a75-9eb8-146865833f0a`, in fold 1's training half,
-needs regeneration for this repair. Run eight samples for Qwen and eight for Gemma,
+If recovery is requested, regenerate only case
+`HB-f832bdf1-b4d0-4a75-9eb8-146865833f0a` in fold 1's training half.
+Run eight samples for Qwen and eight for Gemma,
 temperature 0.8, seed 42, thinking off, 8192 context, **2048 output tokens**. This
 changes training-candidate generation only; benchmark evaluation stays unchanged.
 
@@ -147,4 +152,17 @@ review and tokenizer-length checks are still required before real training.
   hash, correct model/fold provenance, valid scores, and length ratio <= 2.
 - No local generation, new model downloads, DPO training, or GitHub comments were
   performed for this change. The implementation and frozen candidates are shared
-  through the feature branch; the targeted live reruns remain pending.
+  through the feature branch; targeted reruns are an optional future extension.
+
+## Continuous integration and original run provenance
+
+The unchanged returned sampling records are versioned under `dpo-health-results/`.
+This makes fresh-checkout reproduction possible without the original teammate's
+machine. `.github/workflows/ci.yml` runs CPU-only tests, lint, frozen-file checks,
+exact replay from these caches, and DPO-loader checks on PR updates. It installs
+test libraries but never downloads LLM weights or calls Ollama.
+
+The completed live smoke run saved eight scored responses but no qualifying pairs.
+The empty smoke pair files are preserved. Loader compatibility was verified with
+the nonempty full-run and curated files rather than asserting that an empty smoke
+file can be used for training. See the [results record](healthbench_dpo_results.md).

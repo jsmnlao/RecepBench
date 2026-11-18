@@ -1,7 +1,10 @@
 # HealthBench DPO preference generation: teammate handoff
 
-This is the original sampling handoff. For the subsequent cached-response repairs
-and targeted rerun, use [the v2 curation guide](healthbench_dpo_curation_v2.md).
+This is the historical, pre-run sampling handoff. Sampling and curation are now
+complete: see the [current results](healthbench_dpo_results.md) and
+[v2 curation guide](healthbench_dpo_curation_v2.md). The rerun is optional.
+The instructions and 32-test status below describe the original handoff, not the
+current 41-test, 12-pair pilot status.
 
 The code is ready for a live run. Please run the smoke test and the two sampling
 folds on a machine with enough memory, then return the cached samples, preferences,
