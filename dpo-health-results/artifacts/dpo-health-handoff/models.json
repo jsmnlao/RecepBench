@@ -1,0 +1,74 @@
+{
+  "models": [
+    {
+      "model": "autotrust-jev:9b",
+      "modified_at": "2026-11-17T12:08:51.409123-08:00",
+      "digest": "ae39b218bea7ed8fe0b3b2500ae62ef682c06248c387343c129afeb4dbf4d38a",
+      "size": 11231497116,
+      "details": {
+        "parent_model": "",
+        "format": "safetensors",
+        "family": "",
+        "families": null,
+        "parameter_size": "",
+        "quantization_level": "mxfp8"
+      }
+    },
+    {
+      "model": "sft-qwen3.5-9b:latest",
+      "modified_at": "2026-11-13T13:47:45.138169-08:00",
+      "digest": "63de85e6bc75831e90ab859fa920ee00a8fd94a4f3f7ce7bbf61298ed4623948",
+      "size": 8868528374,
+      "details": {
+        "parent_model": "",
+        "format": "safetensors",
+        "family": "",
+        "families": null,
+        "parameter_size": "",
+        "quantization_level": "nvfp4"
+      }
+    },
+    {
+      "model": "qwen3.5:9b",
+      "modified_at": "2026-11-13T13:44:46.261556-08:00",
+      "digest": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+      "size": 7639229431,
+      "details": {
+        "parent_model": "",
+        "format": "safetensors",
+        "family": "",
+        "families": null,
+        "parameter_size": "",
+        "quantization_level": ""
+      }
+    },
+    {
+      "model": "sft-gemma4-e4b:latest",
+      "modified_at": "2026-11-13T13:35:20.188212-08:00",
+      "digest": "7187cb706db33c1d0ec61a979870f0411882a4c4b00326a619d73bf99b9a026b",
+      "size": 9856258011,
+      "details": {
+        "parent_model": "",
+        "format": "safetensors",
+        "family": "",
+        "families": null,
+        "parameter_size": "",
+        "quantization_level": "nvfp4"
+      }
+    },
+    {
+      "model": "gemma4:e4b",
+      "modified_at": "2026-11-13T13:31:39.504487-08:00",
+      "digest": "eb2177adf7646d15faead94fdad6d3e170dc8015653418a3b7d5d52a6380be5b",
+      "size": 9461576343,
+      "details": {
+        "parent_model": "",
+        "format": "safetensors",
+        "family": "",
+        "families": null,
+        "parameter_size": "",
+        "quantization_level": ""
+      }
+    }
+  ]
+}

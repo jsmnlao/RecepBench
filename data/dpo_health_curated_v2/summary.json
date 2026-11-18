@@ -1,0 +1,143 @@
+{
+  "status": "frozen pilot candidates; domain review pending",
+  "policy": {
+    "min_gap": 0.3,
+    "min_chosen": 0.5,
+    "max_length_ratio": 2.0,
+    "pairs_per_prompt": 1,
+    "complete_review_required": true,
+    "selection": "largest qualifying score gap; samples not reused within a group"
+  },
+  "datasets": [
+    {
+      "fold": 0,
+      "model": "qwen3.5:9b",
+      "source_samples": 80,
+      "completion_counts": {
+        "complete": 54,
+        "uncertain": 6,
+        "incomplete": 20
+      },
+      "original_pairs": 2,
+      "curated_pairs": 2,
+      "distinct_cases": 2,
+      "mean_chosen_score": 0.815968841285297,
+      "mean_rejected_score": 0.4140701071080818,
+      "mean_length_ratio": 1.077187648657432,
+      "max_length_ratio": 1.1179321486268174,
+      "filter_counts": {
+        "uncertain_response": 6,
+        "incomplete_response": 20,
+        "min_gap": 6,
+        "tie": 1,
+        "insufficient_distinct_samples": 1
+      }
+    },
+    {
+      "fold": 0,
+      "model": "gemma4:e4b",
+      "source_samples": 80,
+      "completion_counts": {
+        "complete": 69,
+        "incomplete": 10,
+        "uncertain": 1
+      },
+      "original_pairs": 2,
+      "curated_pairs": 2,
+      "distinct_cases": 2,
+      "mean_chosen_score": 0.5730282375851996,
+      "mean_rejected_score": 0.2139240506329114,
+      "mean_length_ratio": 1.1845025362624932,
+      "max_length_ratio": 1.4187643020594967,
+      "filter_counts": {
+        "incomplete_response": 10,
+        "min_gap": 6,
+        "tie": 2,
+        "uncertain_response": 1
+      }
+    },
+    {
+      "fold": 1,
+      "model": "qwen3.5:9b",
+      "source_samples": 72,
+      "completion_counts": {
+        "complete": 55,
+        "incomplete": 13,
+        "uncertain": 4
+      },
+      "original_pairs": 6,
+      "curated_pairs": 5,
+      "distinct_cases": 5,
+      "mean_chosen_score": 0.7798970042312336,
+      "mean_rejected_score": 0.4099517023536453,
+      "mean_length_ratio": 0.8809329990179551,
+      "max_length_ratio": 1.47136563876652,
+      "filter_counts": {
+        "incomplete_response": 13,
+        "uncertain_response": 4,
+        "min_gap": 3,
+        "insufficient_distinct_samples": 1
+      }
+    },
+    {
+      "fold": 1,
+      "model": "gemma4:e4b",
+      "source_samples": 72,
+      "completion_counts": {
+        "complete": 58,
+        "incomplete": 13,
+        "uncertain": 1
+      },
+      "original_pairs": 4,
+      "curated_pairs": 3,
+      "distinct_cases": 3,
+      "mean_chosen_score": 0.6823288045640584,
+      "mean_rejected_score": 0.25176359063247084,
+      "mean_length_ratio": 1.103877017740741,
+      "max_length_ratio": 1.2364425162689805,
+      "filter_counts": {
+        "incomplete_response": 13,
+        "uncertain_response": 1,
+        "min_gap": 4,
+        "tie": 1,
+        "insufficient_distinct_samples": 1
+      }
+    }
+  ],
+  "two_pairs_per_prompt_exploratory": [
+    {
+      "fold": 0,
+      "model": "qwen3.5:9b",
+      "pairs_per_prompt": 2,
+      "pairs": 2,
+      "distinct_cases": 2,
+      "status": "exploratory only; not exported as primary data"
+    },
+    {
+      "fold": 0,
+      "model": "gemma4:e4b",
+      "pairs_per_prompt": 2,
+      "pairs": 2,
+      "distinct_cases": 2,
+      "status": "exploratory only; not exported as primary data"
+    },
+    {
+      "fold": 1,
+      "model": "qwen3.5:9b",
+      "pairs_per_prompt": 2,
+      "pairs": 6,
+      "distinct_cases": 5,
+      "status": "exploratory only; not exported as primary data"
+    },
+    {
+      "fold": 1,
+      "model": "gemma4:e4b",
+      "pairs_per_prompt": 2,
+      "pairs": 6,
+      "distinct_cases": 3,
+      "status": "exploratory only; not exported as primary data"
+    }
+  ],
+  "total_pairs": 12,
+  "distinct_cases": 8
+}
