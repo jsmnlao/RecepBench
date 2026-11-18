@@ -1,6 +1,7 @@
 # SFT
 
-LoRA SFT of `Qwen/Qwen2.5-7B-Instruct` on reference replies.
+LoRA SFT of `Qwen/Qwen3.5-9B` or `google/gemma-4-E4B-it` with MLX on Apple Silicon (4-bit QLoRA), then export to
+Ollama for the benchmark.
 
 Run from the repository root. Use `uv` to create a Python 3.12 environment and install the shared dependencies:
 
@@ -10,46 +11,59 @@ source .venv/bin/activate
 uv pip install -r requirements.txt
 ```
 
-If `.venv` already exists with the dependencies installed, activate it with `source .venv/bin/activate`.
-
-Start training on a GPU with bf16 support:
+Train, then merge into the bf16 base weights and import into Ollama (needs `ollama serve` running and the stock tag
+pulled, e.g. `ollama pull gemma4:e4b`):
 
 ```bash
-python sft/train_sft.py --data data/sft.jsonl --out ckpt/sft-lora   # single GPU, bf16
+python sft/train_sft.py --data data/sft_training.json --model google/gemma-4-E4B-it --out ckpt/sft-gemma4-e4b --max-length 512
+python scripts/export_ollama.py --adapter ckpt/sft-gemma4-e4b --model google/gemma-4-E4B-it --ollama-base gemma4:e4b --name sft-gemma4-e4b
+
+python sft/train_sft.py --data data/sft_training.json --model Qwen/Qwen3.5-9B --out ckpt/sft-qwen3.5-9b --max-length 512
+python scripts/export_ollama.py --adapter ckpt/sft-qwen3.5-9b --model Qwen/Qwen3.5-9B --ollama-base qwen3.5:9b --name sft-qwen3.5-9b
 ```
+
+On a 24 GB M4 Pro each run trains in a few minutes on 86 rows (peak memory 15.4 GB for Gemma, 18.6 GB for Qwen). The
+first run downloads the bf16 base weights from Hugging Face (16 GB / 19 GB).
 
 ## Data
 
-One JSON object per line, `{"prompt": str, "response": str}` (other keys are ignored). Each row is trained as a user
-turn and an assistant turn through the model's chat template, with loss on the response only. 10% of rows are held
-out for validation.
+`{"prompt": str, "response": str}` rows, as a JSON array or JSONL (other keys are ignored). Each row is trained as a
+user turn and an assistant turn through the model's chat template, with loss on the response only. 10% of rows
+(seeded shuffle) are held out for validation; the split is written to `<out>/data/`.
 
-At eval time, send each prompt the same way: `[{"role": "user", "content": prompt}]` through the chat template
-(`apply_chat_template(..., add_generation_prompt=True)`).
+`data/sft_training.json` holds safety prompts labelled `"harmful"` or `"benign"`, so this run trains a prompt
+classifier rather than a receptionist.
 
 ## Flags
 
 | Flag | Default | Notes |
 |---|---|---|
 | `--data` | `data/sft.jsonl` | Training file. |
-| `--model` | `Qwen/Qwen2.5-7B-Instruct` | Hugging Face ID or local path, e.g. a Gemma model. |
+| `--model` | `Qwen/Qwen3.5-9B` | Hugging Face ID or local path, e.g. `google/gemma-4-E4B-it`. |
 | `--out` | `ckpt/sft-lora` | Where the LoRA adapter is saved (small add-on weights, not a full model copy). |
 | `--epochs` | `3` | Passes over the data. 2–3 suits a few hundred rows; more tends to memorize. |
 | `--lr` | `1e-4` | Typical for LoRA. Try `5e-5` if validation loss is unstable or rises early. |
-| `--max-length` | `4096` | Max tokens for prompt + response. Longer rows are cut, losing the end of the response, so check the longest rows fit. |
+| `--max-length` | `4096` | Max tokens for prompt + response. Longer rows are cut, so check the longest rows fit. |
 
 ## Fixed settings
 
-- **LoRA**: rank `r=16`, `lora_alpha=32` (scale, 2× rank by convention), dropout `0.05`, applied to all linear layers.
+- **Base**: loaded from the bf16 Hugging Face weights and quantized to 4 bits in memory (QLoRA).
+- **LoRA**: rank `16`, scale `2.0` (`alpha / rank` = 32 / 16), dropout `0.05`, on every linear layer of every block.
 - **Batch**: 1 example per step, gradients accumulated over 16 steps, so the effective batch size is 16.
-- **Learning rate schedule**: warm up over the first 3% of steps, then cosine decay toward zero.
-- **Checkpoints**: validation loss is measured each epoch. The epoch with the lowest validation loss is kept and
-  saved to `--out`.
-- **TRL defaults**: bf16 precision and gradient checkpointing, both to save memory.
+- **Learning rate schedule**: warm up over the first 3% of optimizer steps, then cosine decay toward zero.
+- **Checkpoints**: validation loss is measured and the adapter saved after each epoch
+  (`<out>/0000078_adapters.safetensors`, ...). `<out>/adapters.safetensors` is the final epoch, not the best one.
+
+## Export to Ollama
+
+`scripts/export_ollama.py` adds each LoRA update into the original bf16 weights (`W += scale * (A @ B).T`) and copies every
+other tensor unchanged, into `<out>/merged/`. It then runs `ollama create` with the stock tag's template, parameters,
+and quantization (`nvfp4` for both target tags), so the tuned and stock models differ only in weights. The merged
+folder is a full bf16 copy (16–19 GB); delete it once the Ollama model works.
 
 ## Out of memory?
 
-Lower `--max-length` first. If that isn't enough, the next step is 4-bit QLoRA, which isn't set up yet.
+Lower `--max-length` first, then close other apps. Training needs about 15–19 GB of unified memory.
 
 ## Independent DPO experiment
 

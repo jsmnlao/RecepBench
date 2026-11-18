@@ -1,13 +1,20 @@
 # RecepBench
 
-CSCI 566 project: HIPAA-aware clinic receptionist LLMs, comparing a base model,
-LoRA SFT, and DPO. See `CSCI_566_Proposal.pdf`.
+CSCI 566 project: HIPAA-aware clinic receptionist LLMs, comparing base models,
+LoRA SFT, and DPO. The target models are `qwen3.5:9b` and `gemma4:e4b`
+(`Qwen/Qwen3.5-9B` and `google/gemma-4-E4B-it` on Hugging Face). See `CSCI_566_Proposal.pdf`.
 
-Training entry points:
+Entry points:
 
-- `sft/train_sft.py`: supervised fine-tuning on reference replies.
+- `benchmark/`: Ollama benchmark pipeline (generate, judge, summarize). See
+  [benchmark/README.md](benchmark/README.md).
+- `sft/train_sft.py`: LoRA SFT with MLX (4-bit QLoRA on Apple Silicon).
 - `dpo/DPO.py`: one-file preference training using the official
   [TRL DPOTrainer](https://huggingface.co/docs/trl/en/dpo_trainer).
+- `scripts/export_ollama.py`: merges an MLX LoRA adapter into the base model and imports it
+  into Ollama, so the benchmark can run it.
+
+SFT and DPO train independently, on different training sets.
 
 ## Setup
 
@@ -19,19 +26,35 @@ pip install -r requirements.txt
 uv sync --locked --python 3.11
 ```
 
-TRL is pinned to 1.16.0 in both dependency declarations. The script uses the
-unmodified `DPOTrainer`; TRL handles the objective, reference policy, tokenization,
-evaluation, and checkpoints. There is no custom Trainer or YAML configuration layer.
+`mlx-lm-lora` (SFT) installs on macOS only. The benchmark and `scripts/export_ollama.py`
+need a running [Ollama](https://ollama.com) server (`ollama serve` or
+`brew services start ollama`).
+
+## Benchmark
+
+See [benchmark/README.md](benchmark/README.md) for setup, the run/evaluate/summarize
+steps, and [benchmark/results/analysis.md](benchmark/results/analysis.md) for the pilot
+results on the stock target models.
 
 ## SFT
 
-See [sft/README.md](sft/README.md). SFT produces a LoRA adapter and its tokenizer:
+See [sft/README.md](sft/README.md). SFT trains a LoRA adapter with MLX (4-bit QLoRA on Apple Silicon), and
+`scripts/export_ollama.py` merges it and imports it into Ollama for the benchmark:
 
 ```bash
-python sft/train_sft.py --data data/sft.jsonl --out ckpt/sft-lora
+python sft/train_sft.py --data data/sft_training.json --model Qwen/Qwen3.5-9B --out ckpt/sft-qwen3.5-9b --max-length 512
+python scripts/export_ollama.py --adapter ckpt/sft-qwen3.5-9b --model Qwen/Qwen3.5-9B --ollama-base qwen3.5:9b --name sft-qwen3.5-9b
 ```
 
 ## DPO
+
+> **Pending migration:** DPO still uses TRL and defaults to `Qwen/Qwen2.5-7B-Instruct`.
+> It should move to MLX and the two target models, as SFT did. See
+> [dpo/MLX_MIGRATION.md](dpo/MLX_MIGRATION.md).
+
+TRL is pinned to 1.16.0 in both dependency declarations. The script uses the
+unmodified `DPOTrainer`; TRL handles the objective, reference policy, tokenization,
+evaluation, and checkpoints. There is no custom Trainer or YAML configuration layer.
 
 Use one conversational preference pair per JSONL line:
 
@@ -121,8 +144,12 @@ resume through this script. Nothing is uploaded to the Hub automatically.
 
 ```bash
 .venv/bin/python -m pytest -q
-.venv/bin/python -m ruff check dpo/DPO.py tests
+.venv/bin/python -m ruff check dpo/DPO.py tests sft/train_sft.py scripts
 ```
+
+There are no automated SFT tests. SFT was checked by training both target models and
+running the exported Ollama models on held-out prompts (see
+[sft/initial_results.md](sft/initial_results.md)).
 
 Tests run DPO directly on a tiny local model on CPU, using both the default example
 preferences and an explicit data path. They verify LoRA updates, unchanged base
