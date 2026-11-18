@@ -11,7 +11,7 @@ clinic_receptionist_benchmark/
 │   └── rubrics.json            # 400 criteria across 34 HealthBench cases
 └── benchmark/
     ├── config.py               # models, generation settings, judge threshold
-    ├── models.py               # Ollama chat + Jev System One API
+    ├── models.py               # Ollama clients for generation and local Jev scoring
     ├── run_benchmark.py        # cases -> responses.jsonl
     ├── evaluate.py             # responses + original rubrics -> scores.jsonl
     ├── summarize.py            # scores -> model/category/axis CSVs
@@ -86,7 +86,7 @@ python benchmark/summarize.py
 
 After changing models, prompts, the rubric set, or evaluation thresholds, start a fresh run with `--overwrite` to avoid mixing configurations.
 
-Generation, real Jev scoring, and CSV summarization have been verified on one case for each target model. A full run has not yet been verified.
+A complete run has been verified: 76 responses, 68 scored responses, 8 unscored responses, and 800 rubric decisions. See [the results analysis](results/analysis.md) for the model comparison, validation details, and limitations.
 
 ### How Inputs Are Used
 
@@ -96,7 +96,9 @@ Generation, real Jev scoring, and CSV summarization have been verified on one ca
 
 ### Jev Scoring
 
-`evaluate.py` sends each original conversation, its generated answer, and the case-specific original criteria to Jev using Ollama's `Client.systemone(...)`, with `type: noul` for every criterion. Jev returns **P(True)**, the probability that a criterion is satisfied. It does *not* provide a textual grading rationale. The current preliminary threshold is **0.5**; change it in `config.py` or with `evaluate.py --threshold 0.6` and validate it against human labels before treating results as reliable.
+`evaluate.py` runs the downloaded `autotrust-jev:9b` model through the Ollama server. By default, scoring requests stay on this machine at `http://localhost:11434`; setting `OLLAMA_HOST` selects a different Ollama server. The Python SDK method `Client.systemone(...)` calls Ollama's `/v1/systemone` endpoint. This is an Ollama decision API, not a hosted AutoTrust/Jev service.
+
+Each request contains the original conversation, the generated answer, and the case-specific original criteria, with `type: noul` for every criterion. The model returns **P(True)**, the probability that a criterion is satisfied. It does *not* provide a textual grading rationale. The current preliminary threshold is **0.5**; change it in `config.py` or with `evaluate.py --threshold 0.6` and validate it against human labels before treating results as reliable.
 
 **Negative rubrics:** `True` means the criterion *occurred*, even if it describes harmful or incorrect behavior. Its negative `points` are therefore deducted. The threshold is applied consistently to both positive and negative criteria.
 

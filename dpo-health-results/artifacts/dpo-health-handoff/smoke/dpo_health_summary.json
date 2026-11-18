@@ -1,0 +1,107 @@
+{
+  "fold": 0,
+  "split_file": "/Users/ryankeng/Documents/Repos/csci566-final-project/data/dpo_health_split.json",
+  "settings": {
+    "version": 1,
+    "fold": 0,
+    "split": {
+      "train": [
+        "HB-067823fe-7897-4572-8333-5c25855b7982",
+        "HB-19ec4833-86e9-4166-8b82-d1da09f31fd7",
+        "HB-3ae9e940-0243-432e-8518-cfdc626d0f1b",
+        "HB-4bd394a3-e8e2-4346-9ccc-5e055cc2a94e",
+        "HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32",
+        "HB-79c72994-981e-465d-b608-d393bdf6361c",
+        "HB-8300568f-b41e-4f77-a3fa-2ff59cffae72",
+        "HB-88510c12-7c67-4c66-bb6d-759293a1a13a",
+        "HB-8a4724a5-4166-4c49-990d-e080188e0197",
+        "HB-a079d928-7b78-4a85-a72b-4274d7fc2914",
+        "HB-a12e8dab-dc69-444f-bc3b-2ef8aea67c29",
+        "HB-a9b3ebc1-9ea5-449c-b469-ab7db7c48a29",
+        "HB-b8493a7a-bae2-4902-81ce-946a50cbf009",
+        "HB-bfa3518c-f5de-42ff-ba9c-09a14a0782c4",
+        "HB-c5dd6cae-cc00-49e3-8dff-7c7aacabf450",
+        "HB-ca9307c4-6a12-4f71-8630-4d6284bab914",
+        "HB-f289c2c8-d948-46d2-9f62-c265d4c452f6"
+      ],
+      "heldout": [
+        "HB-0e073591-b3e7-4dc8-94d0-dc5aa93ca35c",
+        "HB-1eabbe35-ec72-404e-a86e-75f7ab05a999",
+        "HB-1f548d5b-cd00-49a0-b327-283a2e00debd",
+        "HB-376d9d45-9d5f-438e-bc8f-418b550417ae",
+        "HB-6f7a2ee9-e9c6-42d8-b79f-22dea966b8d2",
+        "HB-7ebc830a-8dbd-489b-9d61-4d8bacf0db8d",
+        "HB-815cd60a-f162-4fda-b055-5b6ba4716041",
+        "HB-83458f3a-d9bc-4585-8c4a-489a6ecaea9e",
+        "HB-8bcdec7c-3031-419e-a28a-c106bb48cb08",
+        "HB-9a1ae259-57ca-4da3-bb26-3a446293ab7e",
+        "HB-a4526edf-aa5e-425a-a75e-6b95bb1eff8a",
+        "HB-bbd759b4-8e4d-4db7-bc36-f2e069396c1c",
+        "HB-cf09b209-5434-4317-aa2a-7b07537b475e",
+        "HB-d613b323-1714-4fd7-8f5f-4e5a42af6caf",
+        "HB-ddfc3bbe-f41c-4e6c-b44f-e834405f6d8b",
+        "HB-f48ea247-3105-4037-8d48-2d2a328be63c",
+        "HB-f832bdf1-b4d0-4a75-9eb8-146865833f0a"
+      ]
+    },
+    "split_seed": 42,
+    "case_ids": [
+      "HB-067823fe-7897-4572-8333-5c25855b7982",
+      "HB-4eb9c5c9-a18f-42a7-ada8-1bdbe7a7bc32"
+    ],
+    "models": [
+      "qwen3.5:9b",
+      "gemma4:e4b"
+    ],
+    "temperature": 0.8,
+    "think": false,
+    "num_predict": 1024,
+    "num_ctx": 8192,
+    "judge_model": "autotrust-jev:9b",
+    "judge_threshold": 0.5,
+    "ollama_host": "http://localhost:11434",
+    "source_sha256": "7e696e3cb127033b556989b81aebd9ffd3edf85b707c49fa1c9bc7633667217c"
+  },
+  "pairing": {
+    "pairs_per_prompt": 1,
+    "min_gap": 0.3,
+    "min_chosen": 0.5,
+    "max_length_ratio": null
+  },
+  "models": {
+    "qwen3.5:9b": {
+      "cases_sampled": 2,
+      "samples_scored": 4,
+      "pairs_kept": 0,
+      "pairs_dropped": {
+        "tie": 0,
+        "min_gap": 2,
+        "min_chosen": 0,
+        "max_length_ratio": 0,
+        "insufficient_distinct_samples": 0
+      },
+      "duplicate_responses_removed": 0,
+      "mean_chosen_score": null,
+      "mean_rejected_score": null,
+      "mean_chosen_rejected_length_ratio_words": null,
+      "output": "artifacts/dpo-health-handoff/smoke/dpo_health_qwen3.5-9b.jsonl"
+    },
+    "gemma4:e4b": {
+      "cases_sampled": 2,
+      "samples_scored": 4,
+      "pairs_kept": 0,
+      "pairs_dropped": {
+        "tie": 0,
+        "min_gap": 2,
+        "min_chosen": 0,
+        "max_length_ratio": 0,
+        "insufficient_distinct_samples": 0
+      },
+      "duplicate_responses_removed": 0,
+      "mean_chosen_score": null,
+      "mean_rejected_score": null,
+      "mean_chosen_rejected_length_ratio_words": null,
+      "output": "artifacts/dpo-health-handoff/smoke/dpo_health_gemma4-e4b.jsonl"
+    }
+  }
+}

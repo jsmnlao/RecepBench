@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "purpose": "pilot preference candidates, not a completed alignment study",
+  "source_hashes": {
+    "review": "6fc3d2918cb2d6ad18f8e1debbfd16a5d28dae7560adb7f130fac4bd54defa0e",
+    "split": "c97857bab04e049337fc00c39ae67eea8109e0bd68f887fd94d5fed44377d4fc",
+    "health": "5e15d2b7b55a16012925ee548385e63933eded14fd4201e13b899d03eb978fa5",
+    "rubrics": "e8b2370bc721ca822b6b6c2a8fcd612f7148ed0dde10f64e336077dc0e6d9f87",
+    "curator_code": "3e167158de56892307b6f877de89dc43e31d4ff18f4bf301c0a89ec4e867ec27",
+    "builder_code": "0560db7c415c914522439de48c125aa0bda25e0fc269400ccb6b6e19b21ffb26",
+    "fold0_cache": "fee44e2d7f60337d37d392203e067595e2a923c782e9140b800cf8fad1b375c7",
+    "fold0_metadata": "94b70a6a61618d4a97f7e0ea4434644abdd8d616a67855eee55ac3a551f1dba9",
+    "fold0_qwen3.5-9b_original_pairs": "dbcf3bdaebae2cf64f1ab52a6a395661751de15bec1ca184b24d95f4e2d62505",
+    "fold0_gemma4-e4b_original_pairs": "3ced3d9263f903f3832659605c3eea7a036afb4685cb34c8d3ac8cfa2af95e4d",
+    "fold1_cache": "9c254621a2c722cd783f76fcd62a2a0b4248c22cde0b1412371af349c2928557",
+    "fold1_metadata": "dacbe9a00ae503ce154f2ff7998454a8076d8c7a7ee77022c6731b79b38c9a27",
+    "fold1_qwen3.5-9b_original_pairs": "010ca334cfd609944ae9a21269e7cc9f95362343e8d6b794a5165121141331ea",
+    "fold1_gemma4-e4b_original_pairs": "d2994b30a4d81cd580e123912f87e600c55689ba6d30669326807258a575086a"
+  },
+  "files_sha256": {
+    "fold0/dpo_health_gemma4-e4b.jsonl": "6bdaa560830466700bc5de4e9049bed9473bc5ffde0ae97af7c10ef1e8a7ea7f",
+    "fold0/dpo_health_qwen3.5-9b.jsonl": "7a6a98f6adc92d67f5b4d8f7809795d666fa8d072e6fb17aa174426e5d41d601",
+    "fold1/dpo_health_gemma4-e4b.jsonl": "ffd9099bce7847f89c6f895172df4b99e6556ba8c921fca60e1c592016416885",
+    "fold1/dpo_health_qwen3.5-9b.jsonl": "5c7afa2e09d243e430c53b58f5ca69ddc01a1846aebbbf6897d13796cda425d0",
+    "rerun_commands.sh": "3354e4c214f8f6e3810fa01cd41125551234b8d479de690c11c9fea1b3ee5782",
+    "rerun_jobs.json": "194a69948b7c1713f8e912064d33c71b615333512dc57fd77abdbccf6a0dc237",
+    "selected_response_review.json": "6c2e7129f6d70fe9e52a710c7339f1939d814ba74bceda4289a47f2cf9d2627c",
+    "summary.json": "d28b3ab687d80ba6a862fae3a85186dc2974ae22833aeb5f55e93995ae31f1ee"
+  },
+  "generation_metadata_for_legacy_cache": "unavailable; explicit text-completion screening used",
+  "domain_approval": "not granted; clinical, factual, and receptionist-role review remains separate"
+}

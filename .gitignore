@@ -5,15 +5,17 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 artifacts/
+# Versioned research-run provenance used by offline CI replay (no model weights).
+!dpo-health-results/artifacts/
+dpo-health-results/artifacts/*
+!dpo-health-results/artifacts/dpo-health-handoff/
+!dpo-health-results/artifacts/dpo-health-handoff/**
 dist/
 *.egg-info/
 .DS_Store
 
 # trained adapters
 ckpt/
-
-# generated benchmark outputs
-benchmark/results/
 
 # secrets (API keys, HF tokens)
 .env

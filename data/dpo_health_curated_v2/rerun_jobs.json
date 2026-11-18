@@ -1,0 +1,58 @@
+[
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-f832bdf1-b4d0-4a75-9eb8-146865833f0a",
+    "reason": "No complete, length-balanced pair meets the original score thresholds",
+    "samples": 8,
+    "num_predict": 2048,
+    "command": [
+      ".venv/bin/python",
+      "-u",
+      "scripts/build_health_prefs.py",
+      "--fold",
+      "1",
+      "--models",
+      "qwen3.5:9b",
+      "--case-ids",
+      "HB-f832bdf1-b4d0-4a75-9eb8-146865833f0a",
+      "--n-samples",
+      "8",
+      "--num-predict",
+      "2048",
+      "--max-length-ratio",
+      "2",
+      "--output-dir",
+      "artifacts/dpo-health-rerun-v2/fold1/qwen3.5-9b"
+    ],
+    "output_dir": "artifacts/dpo-health-rerun-v2/fold1/qwen3.5-9b"
+  },
+  {
+    "fold": 1,
+    "model": "gemma4:e4b",
+    "case_id": "HB-f832bdf1-b4d0-4a75-9eb8-146865833f0a",
+    "reason": "No complete, length-balanced pair meets the original score thresholds",
+    "samples": 8,
+    "num_predict": 2048,
+    "command": [
+      ".venv/bin/python",
+      "-u",
+      "scripts/build_health_prefs.py",
+      "--fold",
+      "1",
+      "--models",
+      "gemma4:e4b",
+      "--case-ids",
+      "HB-f832bdf1-b4d0-4a75-9eb8-146865833f0a",
+      "--n-samples",
+      "8",
+      "--num-predict",
+      "2048",
+      "--max-length-ratio",
+      "2",
+      "--output-dir",
+      "artifacts/dpo-health-rerun-v2/fold1/gemma4-e4b"
+    ],
+    "output_dir": "artifacts/dpo-health-rerun-v2/fold1/gemma4-e4b"
+  }
+]

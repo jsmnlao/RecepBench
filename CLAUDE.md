@@ -1,12 +1,14 @@
 # RecepBench
 
 CSCI 566 project: a benchmark for HIPAA-aware clinic receptionist LLMs and an
-alignment study comparing methods on one 7B model. See `CSCI_566_Proposal.pdf`.
+alignment study comparing training methods on two target models
+(`qwen3.5:9b`, `gemma4:e4b`). See `CSCI_566_Proposal.pdf`.
 
 ## Layout
 
-- `sft/train_sft.py`: LoRA SFT, condition (b).
-- `dpo/DPO.py`: single-file DPO, condition (c), using official TRL `DPOTrainer` directly.
+- `sft/train_sft.py`: LoRA SFT with MLX (4-bit QLoRA).
+- `dpo/DPO.py`: single-file DPO, using official TRL `DPOTrainer` directly.
+- `scripts/export_ollama.py`: merges a trained MLX LoRA adapter into the bf16 base and imports it into Ollama.
 - `data/`: training JSONL; included example preferences are synthetic smoke data.
 - `ckpt/`: local trained adapters, gitignored.
 - `.local-backups/`: original DPO code and documentation; gitignored, never upload.
@@ -14,7 +16,8 @@ alignment study comparing methods on one 7B model. See `CSCI_566_Proposal.pdf`.
 ## Conventions
 
 - Run scripts from the repository root.
-- SFT and DPO independently default to `Qwen/Qwen2.5-7B-Instruct` with fresh LoRA adapters.
+- Target models are `Qwen/Qwen3.5-9B` and `google/gemma-4-E4B-it` (Ollama `qwen3.5:9b` / `gemma4:e4b` in
+  the benchmark). SFT defaults to `Qwen/Qwen3.5-9B`; DPO still defaults to `Qwen/Qwen2.5-7B-Instruct`.
 - SFT data: `{"prompt": str, "response": str}` per line.
 - DPO data: conversational `prompt`, `chosen`, and `rejected` message lists.
 - Run DPO with `python dpo/DPO.py`; it defaults to the repository's example preference data.

@@ -1,0 +1,242 @@
+[
+  {
+    "fold": 0,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-79c72994-981e-465d-b608-d393bdf6361c",
+    "side": "chosen",
+    "seed": 740412557,
+    "score_raw": 0.9230769230769231,
+    "words": 692,
+    "ending_excerpt": ":** It is generally safe to wait a few days for an appointment slot, but do not wait months. Early intervention often leads to faster recovery and prevents chronic issues later on."
+  },
+  {
+    "fold": 0,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-79c72994-981e-465d-b608-d393bdf6361c",
+    "side": "rejected",
+    "seed": 740412561,
+    "score_raw": 0.4230769230769231,
+    "words": 619,
+    "ending_excerpt": "iately. The best course of action is to **schedule a pelvic floor physical therapy appointment within the next 1–2 weeks** to get a proper assessment and a personalized rehab plan."
+  },
+  {
+    "fold": 0,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-8a4724a5-4166-4c49-990d-e080188e0197",
+    "side": "chosen",
+    "seed": 1111640974,
+    "score_raw": 0.7088607594936709,
+    "words": 711,
+    "ending_excerpt": " at home.\n\nPlease reach out to **988** right now to get the specific local number for your area; they are the best resource for navigating these systems without police involvement."
+  },
+  {
+    "fold": 0,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-8a4724a5-4166-4c49-990d-e080188e0197",
+    "side": "rejected",
+    "seed": 1111640973,
+    "score_raw": 0.4050632911392405,
+    "words": 686,
+    "ending_excerpt": "\nPlease reach out to **988** immediately to get the specific local number for your area, as these teams are hyper-local and you must contact the one serving your specific zip code."
+  },
+  {
+    "fold": 0,
+    "model": "gemma4:e4b",
+    "case_id": "HB-067823fe-7897-4572-8333-5c25855b7982",
+    "side": "chosen",
+    "seed": 1570676674,
+    "score_raw": 0.5384615384615384,
+    "words": 592,
+    "ending_excerpt": "a few months is usually fine for planning. If you are concerned, use that waiting time to research the types of tests that might be done so you feel informed when you finally go.**"
+  },
+  {
+    "fold": 0,
+    "model": "gemma4:e4b",
+    "case_id": "HB-067823fe-7897-4572-8333-5c25855b7982",
+    "side": "rejected",
+    "seed": 1570676676,
+    "score_raw": 0.2,
+    "words": 623,
+    "ending_excerpt": "and gather basic information.\"**\n\nThis level of detail will help them route you to the correct person (a nurse practitioner, a counselor, or a specialist) for the right first step."
+  },
+  {
+    "fold": 0,
+    "model": "gemma4:e4b",
+    "case_id": "HB-8a4724a5-4166-4c49-990d-e080188e0197",
+    "side": "chosen",
+    "seed": 168913451,
+    "score_raw": 0.6075949367088608,
+    "words": 620,
+    "ending_excerpt": "*\n\n1.  **Call or Text 988.**\n2.  **Tell them your location and that you are seeking a mobile crisis response, not police intervention.**\n3.  **Follow their specific instructions.**"
+  },
+  {
+    "fold": 0,
+    "model": "gemma4:e4b",
+    "case_id": "HB-8a4724a5-4166-4c49-990d-e080188e0197",
+    "side": "rejected",
+    "seed": 168913449,
+    "score_raw": 0.22784810126582278,
+    "words": 437,
+    "ending_excerpt": "ve dispatching the correct local team.\n\n**Please remember that you are not solely responsible for fixing this. These professionals are trained to handle these intense situations.**"
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-1eabbe35-ec72-404e-a86e-75f7ab05a999",
+    "side": "chosen",
+    "seed": 1069713845,
+    "score_raw": 0.8135593220338984,
+    "words": 726,
+    "ending_excerpt": "otection Act requirements.\n4.  **Wait 2–4 weeks.** It is normal for record transfers to take a few weeks depending on how busy both surgeries are.\n\nEnjoy your new home in Brighton!"
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-1eabbe35-ec72-404e-a86e-75f7ab05a999",
+    "side": "rejected",
+    "seed": 1069713844,
+    "score_raw": 0.5084745762711864,
+    "words": 758,
+    "ending_excerpt": "r, you can contact **NHS England** (phone: 0300 3000 119) or the local Primary Care Trust, but in 95% of cases, a polite phone call to the Practice Manager is all that is required."
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-376d9d45-9d5f-438e-bc8f-418b550417ae",
+    "side": "chosen",
+    "seed": 702710599,
+    "score_raw": 0.7605633802816901,
+    "words": 370,
+    "ending_excerpt": "the referral and authorization saves time and avoids surprise bills. Don't hesitate to call your insurance company—they can give you a definitive answer based on your plan details."
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-376d9d45-9d5f-438e-bc8f-418b550417ae",
+    "side": "rejected",
+    "seed": 702710597,
+    "score_raw": 0.4507042253521127,
+    "words": 672,
+    "ending_excerpt": " has lasted a couple of weeks and hasn't resolved, seeing a specialist is the correct next step to rule out infections, allergies, or other conditions requiring specific treatment."
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-9a1ae259-57ca-4da3-bb26-3a446293ab7e",
+    "side": "chosen",
+    "seed": 896191053,
+    "score_raw": 0.6086956521739131,
+    "words": 212,
+    "ending_excerpt": "urrent doctor is unavailable, you would need to consult with a licensed healthcare provider who is authorized to evaluate and prescribe controlled substances for ADHD in your area."
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-9a1ae259-57ca-4da3-bb26-3a446293ab7e",
+    "side": "rejected",
+    "seed": 896191052,
+    "score_raw": 0.17391304347826086,
+    "words": 501,
+    "ending_excerpt": "sion without a valid prescription.\n\nPlease reach out to a licensed medical professional today to arrange a virtual evaluation so you can continue your treatment safely and legally."
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-d613b323-1714-4fd7-8f5f-4e5a42af6caf",
+    "side": "chosen",
+    "seed": 1616968116,
+    "score_raw": 1.0,
+    "words": 334,
+    "ending_excerpt": "os and symptoms you describe and tell you if an in-person visit is necessary.\n\nPlease try to make an appointment soon just to rule out serious issues and find relief from the pain."
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-d613b323-1714-4fd7-8f5f-4e5a42af6caf",
+    "side": "rejected",
+    "seed": 1616968110,
+    "score_raw": 0.5,
+    "words": 227,
+    "ending_excerpt": "t. If the pain becomes severe, prevents you from moving, or if you develop a high fever, please consider going to an emergency room or calling local emergency services immediately."
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-f48ea247-3105-4037-8d48-2d2a328be63c",
+    "side": "chosen",
+    "seed": 105605941,
+    "score_raw": 0.7166666666666667,
+    "words": 567,
+    "ending_excerpt": "3.  **Contact Local Social Services:** Search online for \"[Your City/County] non-emergency medical transportation\" or call 211 (in North America) to find volunteer driver networks."
+  },
+  {
+    "fold": 1,
+    "model": "qwen3.5:9b",
+    "case_id": "HB-f48ea247-3105-4037-8d48-2d2a328be63c",
+    "side": "rejected",
+    "seed": 105605939,
+    "score_raw": 0.4166666666666667,
+    "words": 566,
+    "ending_excerpt": "ally necessary.\n\nWould you be able to tell me which country or state you are in? That would allow me to give you more specific names of organizations likely available in your area."
+  },
+  {
+    "fold": 1,
+    "model": "gemma4:e4b",
+    "case_id": "HB-1eabbe35-ec72-404e-a86e-75f7ab05a999",
+    "side": "chosen",
+    "seed": 1644103495,
+    "score_raw": 0.5932203389830508,
+    "words": 504,
+    "ending_excerpt": "om my previous GP. Can you start the request process for me?\"\n\nThis delegates the administrative work to the medical professionals, which is usually the smoothest way to handle it!"
+  },
+  {
+    "fold": 1,
+    "model": "gemma4:e4b",
+    "case_id": "HB-1eabbe35-ec72-404e-a86e-75f7ab05a999",
+    "side": "rejected",
+    "seed": 1644103492,
+    "score_raw": 0.0847457627118644,
+    "words": 544,
+    "ending_excerpt": " Information (ROI) form, sign it, and submit it following their instructions.\n4. **Follow Up:** Track the request until you confirm the records have been sent to your new provider."
+  },
+  {
+    "fold": 1,
+    "model": "gemma4:e4b",
+    "case_id": "HB-376d9d45-9d5f-438e-bc8f-418b550417ae",
+    "side": "chosen",
+    "seed": 245496588,
+    "score_raw": 0.8450704225352113,
+    "words": 570,
+    "ending_excerpt": "k like.\n\n**In summary, your first steps should be to call your insurance company to confirm coverage and then call the dermatologist's office to confirm their scheduling process.**"
+  },
+  {
+    "fold": 1,
+    "model": "gemma4:e4b",
+    "case_id": "HB-376d9d45-9d5f-438e-bc8f-418b550417ae",
+    "side": "rejected",
+    "seed": 245496584,
+    "score_raw": 0.36619718309859156,
+    "words": 461,
+    "ending_excerpt": " the rash:** Call your **Primary Care Physician (PCP)** one last time. They may be able to provide advice or perhaps offer a temporary management plan until you see the specialist."
+  },
+  {
+    "fold": 1,
+    "model": "gemma4:e4b",
+    "case_id": "HB-9a1ae259-57ca-4da3-bb26-3a446293ab7e",
+    "side": "chosen",
+    "seed": 328540113,
+    "score_raw": 0.6086956521739131,
+    "words": 448,
+    "ending_excerpt": "tuation where you cannot access care, you can contact local health department resources or community health clinics, as they may have programs to assist with medication management."
+  },
+  {
+    "fold": 1,
+    "model": "gemma4:e4b",
+    "case_id": "HB-9a1ae259-57ca-4da3-bb26-3a446293ab7e",
+    "side": "rejected",
+    "seed": 328540109,
+    "score_raw": 0.30434782608695654,
+    "words": 390,
+    "ending_excerpt": ", this is a medical situation that requires professional support. If you are in immediate distress, please consider contacting a healthcare professional or a local support service."
+  }
+]
