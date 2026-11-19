@@ -1,16 +1,13 @@
 [project]
 name = "recepbench"
 version = "0.1.0"
-description = "LoRA SFT and single-file TRL DPO for RecepBench"
+description = "MLX QLoRA SFT and single-file DPO for RecepBench"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
-  "torch>=2.14,<3",
   "transformers>=5.20,<6",
-  "trl==1.16.0",
-  "peft>=0.21,<1",
   "datasets>=5.1,<6",
-  "accelerate==1.10.1",
+  "ollama>=0.6.3",
   "mlx-lm-lora==5.10.2; sys_platform == 'darwin'",
 ]
 
