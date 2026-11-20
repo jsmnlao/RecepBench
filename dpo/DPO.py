@@ -1,256 +1,199 @@
-"""LoRA DPO with TRL. Run from the repository root; see README.md for examples."""
+"""Single-file MLX QLoRA DPO; defaults to the five curated fold-1 Qwen preferences."""
 
 import argparse
+import copy
 import json
 import math
-import os
 import random
 from pathlib import Path
 
-import torch
-from datasets import Dataset
-from peft import LoraConfig
-from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
-
-# Hugging Face TRL supplies the official DPO training configuration and trainer.
-from trl import DPOConfig, DPOTrainer
-
-
-def prompt_key(pair):
-    # Canonical JSON groups identical prompts even when dictionary key order differs.
-    return json.dumps(pair["prompt"], sort_keys=True, ensure_ascii=False)
+DEFAULT_DATA = Path(__file__).resolve().parents[1] / (
+    "data/dpo_health_curated_v2/fold1/dpo_health_qwen3.5-9b.jsonl"
+)
 
 
 def read_pairs(path):
-    """Read text-only conversational pairs, dropping duplicates and extra columns."""
-    pairs, seen = [], set()
-    with Path(path).open(encoding="utf-8") as handle:
-        for number, line in enumerate(handle, 1):
-            if not line.strip():
-                continue
-            try:
-                raw = json.loads(line)
-                pair = {}
-                # Keep only the prompt and two candidate replies; ignore row metadata.
-                for key in ("prompt", "chosen", "rejected"):
-                    messages = raw[key]
-                    if not isinstance(messages, list) or not messages:
-                        raise ValueError(f"{key} must be a nonempty message list")
-                    for message in messages:
-                        if (
-                            not isinstance(message, dict)
-                            or message.get("role") not in {"system", "user", "assistant"}
-                            or not isinstance(message.get("content"), str)
-                            or not message["content"].strip()
-                        ):
-                            raise ValueError(f"{key} requires role/content text messages")
-                    pair[key] = [{"role": m["role"], "content": m["content"]} for m in messages]
-                # Each pair extends a user-ended conversation with one assistant reply.
-                if pair["prompt"][-1]["role"] != "user":
-                    raise ValueError("prompt must end with a user message")
-                for key in ("chosen", "rejected"):
-                    if len(pair[key]) != 1 or pair[key][0]["role"] != "assistant":
-                        raise ValueError(f"{key} must contain one assistant message")
-                if pair["chosen"] == pair["rejected"]:
-                    raise ValueError("chosen and rejected must differ")
-                # Reject reversed labels for an existing pair, and skip exact duplicates.
-                signature = tuple(json.dumps(pair[k], sort_keys=True) for k in pair)
-                if (signature[0], signature[2], signature[1]) in seen:
-                    raise ValueError("preference contradicts an earlier row")
-                if signature not in seen:
-                    pairs.append(pair)
-                    seen.add(signature)
-            except (KeyError, TypeError, ValueError) as error:
-                raise ValueError(f"{path}:{number}: {error}") from error
-    if not pairs:
+    """Read conversational JSONL without importing MLX; preserve multi-turn prompts."""
+    rows, seen = [], set()
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            raw = json.loads(line)
+            row = {key: raw[key] for key in ("prompt", "chosen", "rejected")}
+            for messages in row.values():
+                if not isinstance(messages, list) or not messages or any(
+                    m["role"] not in ("system", "user", "assistant")
+                    or not isinstance(m["content"], str) or not m["content"].strip()
+                    for m in messages
+                ):
+                    raise ValueError("Expected nonempty role/content message lists")
+            if row["prompt"][-1]["role"] != "user" or any(
+                len(row[k]) != 1 or row[k][0]["role"] != "assistant"
+                for k in ("chosen", "rejected")
+            ) or row["chosen"] == row["rejected"]:
+                raise ValueError("Expected a user-ended prompt and two different assistant replies")
+            signature = tuple(json.dumps(v, sort_keys=True) for v in row.values())
+            if (signature[0], signature[2], signature[1]) in seen:
+                raise ValueError("Preference contradicts an earlier row")
+            if signature not in seen:
+                rows.append(row)
+                seen.add(signature)
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"{path}:{number}: {error}") from error
+    if not rows:
         raise ValueError(f"{path}: no preference pairs found")
-    return Dataset.from_list(pairs)
+    return rows
 
 
-def split_data(data, validation_path, fraction, seed):
-    """Keep every occurrence of a prompt in the same split."""
-    if validation_path:
-        validation = read_pairs(validation_path)
-        # A supplied validation file must not reuse any training prompt.
-        if {prompt_key(p) for p in data} & {prompt_key(p) for p in validation}:
-            raise ValueError("Training and validation data share prompts")
-        return data, validation
-    # Split unique prompts rather than rows to keep all reply variants together.
-    prompts = sorted({prompt_key(pair) for pair in data})
-    if len(prompts) < 2:
-        raise ValueError("Automatic validation splitting needs at least two distinct prompts")
-    random.Random(seed).shuffle(prompts)
-    # Keep at least one distinct prompt in both training and validation.
-    count = min(len(prompts) - 1, max(1, math.ceil(len(prompts) * fraction)))
-    held_out = set(prompts[:count])
-    train_indices, validation_indices = [], []
-    for index, pair in enumerate(data):
-        (validation_indices if prompt_key(pair) in held_out else train_indices).append(index)
-    return data.select(train_indices), data.select(validation_indices)
-
-
-def filter_lengths(data, tokenizer, max_length):
-    def keep(pair):
-        # Measure both complete conversations with the model's training chat template.
-        # return_dict=False returns token IDs, so len() counts tokens, not dictionary keys.
-        tokens = [
-            tokenizer.apply_chat_template(
-                pair["prompt"] + pair[key], tokenize=True, return_dict=False
+def encode_pairs(rows, tokenizer, max_length):
+    """Use native chat tokens once; only the final assistant completion is scored."""
+    encoded = []
+    for row in rows:
+        def render(messages, generation=False):
+            return tokenizer.apply_chat_template(
+                messages, tokenize=True, return_dict=False,
+                add_generation_prompt=generation, enable_thinking=False,
             )
-            for key in ("chosen", "rejected")
-        ]
-        # Text differences that disappear after tokenization provide no preference signal.
-        if tokens[0] == tokens[1]:
-            raise ValueError("chosen and rejected become identical after tokenization")
-        # Drop the entire pair if either reply would be truncated.
-        return max(map(len, tokens)) <= max_length
+        prompt = render(row["prompt"], True)
+        pair = {k: render(row["prompt"] + row[k]) for k in ("chosen", "rejected")}
+        if not prompt or any(v[:len(prompt)] != prompt or len(v) <= len(prompt)
+                             for v in pair.values()):
+            raise ValueError("Chat template must preserve the complete generation prompt prefix")
+        if pair["chosen"] == pair["rejected"]:
+            raise ValueError("Chosen and rejected are identical after tokenization")
+        if max(map(len, pair.values())) <= max_length:
+            encoded.append({**pair, "chosen_prompt_length": len(prompt),
+                            "rejected_prompt_length": len(prompt)})
+    print(f"Pairs: kept {len(encoded)}, excluded {len(rows) - len(encoded)} overlength")
+    if not encoded:
+        raise ValueError("No complete pairs fit --max-length")
+    return encoded
 
-    kept = data.filter(keep, desc="Checking complete pair lengths")
-    print(f"Pairs: kept {len(kept)}, excluded {len(data) - len(kept)} overlength", flush=True)
-    if not len(kept):
-        raise ValueError("No pairs fit --max-length; inspect the data or increase the limit")
-    return kept
 
+def evaluate_pairs(model, reference, dataset, beta, max_length):
+    """Evaluate every pair with the native token-weighted metric, without changing RNGs."""
+    import mlx.core as mx
+    import numpy as np
+    from mlx_lm_lora.trainer import dpo_trainer as trainer
 
-def parse_args(argv=None):
-    # Expose common experiment settings as CLI flags instead of a separate YAML file.
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--data",
-        default=str(Path(__file__).resolve().parents[1] / "data/example_preferences.jsonl"),
-    )
-    parser.add_argument("--validation-data")
-    parser.add_argument("--validation-fraction", type=float, default=0.1)
-    parser.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
-    parser.add_argument("--tokenizer", help="Matching tokenizer; defaults to --model")
-    parser.add_argument("--out", default="ckpt/dpo-lora")
-    parser.add_argument("--epochs", type=float, default=1)
-    parser.add_argument("--lr", type=float, default=1e-5)
-    parser.add_argument("--beta", type=float, default=0.1)
-    parser.add_argument("--max-length", type=int, default=4096)
-    parser.add_argument("--batch-size", type=int, default=1, help="Pairs per device per microbatch")
-    parser.add_argument("--grad-accum", type=int, default=8)
-    parser.add_argument("--max-steps", type=int, default=-1, help="Override epochs for smoke tests")
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--device", choices=("auto", "cuda", "mps", "cpu"), default="auto")
-    parser.add_argument("--precision", choices=("fp32", "bf16"))
-    args = parser.parse_args(argv)
-    if not 0 < args.validation_fraction < 1:
-        parser.error("--validation-fraction must be between zero and one")
-    for name in ("epochs", "lr", "beta", "max_length", "batch_size", "grad_accum"):
-        if not math.isfinite(getattr(args, name)) or getattr(args, name) <= 0:
-            parser.error(f"--{name.replace('_', '-')} must be positive and finite")
-    if args.max_steps != -1 and args.max_steps < 1:
-        parser.error("--max-steps must be -1 or positive")
-    return args
+    training, mlx_rng = model.training, mx.random.state[0].tolist()
+    numpy_rng = np.random.get_state()
+    try:
+        loss, rewards, tokens, values = trainer.evaluate_dpo(
+            model=model, ref_model=reference, dataset=dataset, batch_size=1, num_batches=-1,
+            beta=beta, delta=50.0, max_seq_length=max_length, loss_type="sigmoid",
+        )
+        if not all(math.isfinite(v) for v in (loss, *rewards, *values.values())):
+            raise ValueError("Non-finite full-split evaluation")
+        return {"loss": loss, "chosen_reward": rewards[0], "rejected_reward": rewards[1],
+                **values, "pairs": len(dataset), "completion_tokens": int(tokens.item()),
+                "weighting": "completion_tokens"}
+    finally:
+        model.train(training)
+        # MLX 0.32's state sentinel is read-only; seed restores its two-word PRNG key.
+        mx.random.seed((mlx_rng[0] << 32) | mlx_rng[1])
+        np.random.set_state(numpy_rng)
 
 
 def main(argv=None):
-    args = parse_args(argv)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--data", default=str(DEFAULT_DATA))
+    p.add_argument("--model", default="Qwen/Qwen3.5-9B")
+    p.add_argument("--out", default="ckpt/dpo-qwen3.5-9b-fold1")
+    p.add_argument("--epochs", type=int, default=1)
+    p.add_argument("--iters", type=int, help="Override epochs with this many microbatches")
+    p.add_argument("--lr", type=float, default=1e-5)
+    p.add_argument("--beta", type=float, default=0.1)
+    p.add_argument("--max-length", type=int, default=4096)
+    p.add_argument("--grad-accum", type=int, default=1)
+    p.add_argument("--seed", type=int, default=0)
+    a = p.parse_args(argv)
+    if any(not math.isfinite(v) or v <= 0 for v in
+           (a.epochs, a.iters or 1, a.lr, a.beta, a.max_length, a.grad_accum)) or a.iters == 0:
+        p.error("Training settings must be positive and finite")
+    out = Path(a.out)
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        raise ValueError(f"Output is not empty: {out}; use a new --out")
+    rows = read_pairs(a.data)
+    prompts = sorted({json.dumps(r["prompt"], sort_keys=True) for r in rows})
+    if len(prompts) < 2:
+        raise ValueError("Need at least two distinct prompts for training and validation")
+    random.Random(a.seed).shuffle(prompts)
+    heldout = set(prompts[:max(1, math.ceil(len(prompts) * 0.1))])
+    splits = [[r for r in rows if (json.dumps(r["prompt"], sort_keys=True) in heldout) == valid]
+              for valid in (False, True)]
 
-    # 1. Protect existing outputs and select the training device and precision.
-    output = Path(args.out)
-    if output.exists() and (not output.is_dir() or any(output.iterdir())):
-        raise ValueError(f"Output is not empty: {output}; use a new --out directory")
-    device = args.device
-    if device == "auto":
-        device = (
-            "cuda"
-            if torch.cuda.is_available()
-            else ("mps" if torch.backends.mps.is_available() else "cpu")
-        )
-    if device == "cuda":
-        if not torch.cuda.is_available():
-            raise ValueError("--device cuda requires an available CUDA GPU")
-        # Accelerate assigns each distributed worker its own GPU.
-        torch.cuda.set_device(int(os.environ.get("LOCAL_RANK", "0")))
-    bf16_supported = device == "cuda" and torch.cuda.is_bf16_supported()
-    bf16 = args.precision == "bf16" if args.precision else bf16_supported
-    if bf16 and not bf16_supported:
-        raise ValueError("BF16 requires a supported CUDA GPU; use --precision fp32")
+    # Keep data loading/help usable on Linux; GPU imports belong only to training.
+    import mlx.core as mx
+    import mlx.optimizers as optim
+    import numpy as np
+    from mlx.utils import tree_flatten
+    from mlx_lm.tuner.callbacks import TrainingCallback
+    from mlx_lm.tuner.utils import linear_to_lora_layers
+    from mlx_lm.utils import load, quantize_model
+    from mlx_lm_lora.trainer import dpo_trainer as trainer
 
-    # 2. Configure TRL's standard sigmoid DPO objective and native training loop.
-    config = DPOConfig(
-        output_dir=str(output),
-        num_train_epochs=args.epochs,
-        max_steps=args.max_steps,
-        learning_rate=args.lr,
-        beta=args.beta,  # Scale policy/reference log-probability ratios in the DPO loss.
-        loss_type=["sigmoid"],
-        max_length=args.max_length,
-        # Effective batch size = per-device batch size * accumulation steps * workers.
-        per_device_train_batch_size=args.batch_size,
-        per_device_eval_batch_size=1,
-        gradient_accumulation_steps=args.grad_accum,
-        gradient_checkpointing=True,  # Recompute activations to reduce memory use.
-        gradient_checkpointing_kwargs={"use_reentrant": False},
-        bf16=bf16,
-        fp16=False,
-        use_cpu=device == "cpu",
-        dataloader_pin_memory=device == "cuda",
-        ddp_find_unused_parameters=False,
-        # Evaluate and checkpoint each epoch; the final export uses the last policy.
-        eval_strategy="epoch",
-        save_strategy="epoch",
-        save_total_limit=2,
-        logging_steps=5,
-        seed=args.seed,
-        data_seed=args.seed,
-        report_to="none",
-        push_to_hub=False,
-    )
-    if config.device.type != device:
-        raise ValueError(f"Trainer selected {config.device.type}, but --device requires {device}")
-
-    # 3. Validate and split preferences before loading the large base model.
-    train, validation = split_data(
-        read_pairs(args.data), args.validation_data, args.validation_fraction, args.seed
-    )
-    tokenizer = AutoTokenizer.from_pretrained(
-        args.tokenizer or args.model, trust_remote_code=False
-    )
+    mx.random.seed(a.seed)
+    np.random.seed(a.seed)
+    model, tokenizer, config = load(a.model, lazy=True, return_config=True)
     if not tokenizer.chat_template:
-        raise ValueError("Tokenizer has no chat template; supply a matching --tokenizer")
-    tokenizer.padding_side = "left"
-    tokenizer.pad_token = tokenizer.pad_token or tokenizer.eos_token
-    if tokenizer.pad_token is None:
-        raise ValueError("Tokenizer needs a pad token or EOS token")
-    train = filter_lengths(train, tokenizer, args.max_length)
-    validation = filter_lengths(validation, tokenizer, args.max_length)
-
-    # 4. Load the specified model and let TRL create a fresh LoRA policy.
-    set_seed(args.seed)
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model,
-        dtype=torch.bfloat16 if bf16 else torch.float32,
-        device_map=None,  # Trainer handles device placement and distributed wrapping.
-        trust_remote_code=False,
-    )
-    trainer = DPOTrainer(
-        model=model,
-        ref_model=None,  # TRL disables the fresh LoRA to use the frozen base as reference.
-        args=config,
-        processing_class=tokenizer,
-        peft_config=LoraConfig(
-            r=16,
-            lora_alpha=32,
-            lora_dropout=0.05,
-            target_modules="all-linear",
-            task_type="CAUSAL_LM",
-        ),
-        train_dataset=train,
-        eval_dataset=validation,
-    )
-    if trainer.is_world_process_zero():
-        print(f"Model: {args.model}; reference: base model with LoRA disabled", flush=True)
-    # Trainer handles forward/backward passes and optimizer steps for the LoRA weights.
-    result = trainer.train()
-    # Save preference metrics, adapter weights, tokenizer, and native Trainer state.
-    # PEFT exports adapters; reloading still requires the original base model.
-    trainer.save_metrics("train", result.metrics)
-    trainer.save_metrics("eval", trainer.evaluate())
-    trainer.save_model()
-    trainer.save_state()
+        raise ValueError("The model tokenizer must have a chat template")
+    train, valid = [encode_pairs(split, tokenizer, a.max_length) for split in splits]
+    iters = a.iters or a.epochs * len(train)
+    if iters % a.grad_accum:
+        raise ValueError("Iterations must be divisible by --grad-accum; reduce accumulation")
+    if not config.get("quantization"):
+        model, _ = quantize_model(model, config, group_size=64, bits=4)
+    if any(getattr(m, "bits", 4) != 4 for _, m in model.named_modules()):
+        raise ValueError("Use an unquantized base or a 4-bit MLX model")
+    # Materialize one tensor at a time before cloning; do not load a second bf16 base.
+    for _, value in tree_flatten(model.parameters()):
+        mx.eval(value)
+    reference = copy.deepcopy(model).freeze().eval()
+    model.freeze()
+    lora = {"rank": 16, "scale": 2.0, "dropout": 0.05}
+    linear_to_lora_layers(model, -1, lora)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "adapter_config.json").write_text(json.dumps(
+        {**vars(a), "train_mode": "dpo", "num_layers": -1, "lora_parameters": lora}, indent=2))
+    (out / "split.json").write_text(json.dumps(
+        dict(zip(("train", "valid"), splits, strict=True)), indent=2))
+    tokenizer.save_pretrained(out)
+    metrics, callback = {"train": [], "valid": []}, TrainingCallback()
+    callback.on_train_loss_report = metrics["train"].append
+    callback.on_val_loss_report = lambda row: metrics["valid"].append({
+        **row, "timing": "before_update",
+        "optimizer_steps": (row["iteration"] - 1) // a.grad_accum,
+    })
+    mx.disable_compile()  # Pinned Qwen3.5 DPO JIT raises "uncaptured inputs"; Metal stays active.
+    evaluation = {}
+    def evaluate(phase, steps):
+        evaluation[phase] = {"optimizer_steps": steps, **{
+            name: evaluate_pairs(model, reference, data, a.beta, a.max_length)
+            for name, data in (("train", train), ("valid", valid))
+        }}
+        (out / "evaluation.json").write_text(json.dumps(evaluation, indent=2, allow_nan=False))
+    evaluate("before", 0)
+    # Upstream recreates the iterator each step; reuse it to visit every pair each epoch.
+    original_batches = trainer.iterate_dpo_batches
+    batches = original_batches(train, 1, a.max_length, train=True)
+    def iterate(*args, **kwargs):
+        return batches if kwargs.get("train") else original_batches(*args, **kwargs)
+    trainer.iterate_dpo_batches = iterate
+    try:
+        trainer.train_dpo(model=model, ref_model=reference,
+                  optimizer=optim.AdamW(learning_rate=a.lr),
+                  train_dataset=train, val_dataset=valid, training_callback=callback,
+                  args=trainer.DPOTrainingArgs(batch_size=1, iters=iters, beta=a.beta,
+                      gradient_accumulation_steps=a.grad_accum, max_seq_length=a.max_length,
+                      grad_checkpoint=True, val_batches=-1, steps_per_report=1,
+                      steps_per_eval=len(train), steps_per_save=len(train),
+                      adapter_file=out / "adapters.safetensors"))
+    finally:
+        trainer.iterate_dpo_batches = original_batches
+    evaluate("after", iters // a.grad_accum)
+    (out / "metrics.json").write_text(json.dumps(metrics, indent=2, default=lambda v: v.item()))
 
 
 if __name__ == "__main__":

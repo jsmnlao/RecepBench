@@ -36,10 +36,9 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             pyproject.toml
-      - name: Install CPU test dependencies
+      - name: Install offline test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.14,<3"
           python -m pip install -r requirements.txt "pytest>=8" "ruff>=0.11"
       - name: Lint
         run: python -m ruff check dpo/DPO.py scripts tests
