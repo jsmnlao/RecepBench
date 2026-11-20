@@ -153,3 +153,20 @@ Inputs default to `dpo-health-results/artifacts/dpo-health-handoff`. Outputs def
 to `data/dpo_health_curated_v2/` and refuse overwriting. The completion review is
 `data/dpo_health_completion_review_v2.json`. Completion screening is separate from
 clinical/factual approval; the small dataset remains a pipeline pilot.
+
+## Safety smoke JSON-to-JSONL export
+
+The safety task uses an existing reference as chosen and an assistant-authored
+synthetic rejection as the alternative. Its canonical file is a JSON array,
+`data/dpo_safety_smoke_test.json` (16 pilot candidates, human/domain review pending).
+
+```bash
+.venv/bin/python scripts/export_safety_prefs.py
+.venv/bin/python scripts/export_safety_prefs.py \
+  --output artifacts/dpo-safety-smoke/dpo_safety_smoke_test.jsonl
+```
+
+The exporter checks source/review hashes and pair provenance, preserves metadata,
+and refuses to overwrite output. It adds no dependencies and makes no model calls.
+See [the handoff](../docs/safety_dpo_smoke_test.md) for four held cases, the SFT
+overlap and required evaluation exclusions, reader checks, and scope limitations.

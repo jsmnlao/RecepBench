@@ -83,6 +83,22 @@ resuming, pairing, output provenance, and checks. Default training includes only
 `direct` cases; using original HealthBench rubrics still does not establish
 receptionist-role compliance or privacy safety. Review selected answers before training.
 
+## Safety DPO smoke preferences
+
+`dpo_safety_smoke_test.json` is a JSON array of **16 assistant-screened pilot
+preferences** from source-training cases in `safety.json`. Chosen answers preserve
+the source references; rejected answers are explicitly synthetic. Four additional
+reference-backed cases are held for domain review. The review record is
+`dpo_safety_smoke_test_review.json`; human/domain approval remains pending.
+
+Convert the array to conversational JSONL with `scripts/export_safety_prefs.py`.
+All 16 selected prompts also occur in the SFT input and must be excluded from
+final evaluation. Source-test labels alone do not establish a clean SFT-to-DPO
+holdout. The recorded exclusion IDs are not automatically applied by the benchmark
+runner. See [the safety pilot handoff](../docs/safety_dpo_smoke_test.md) for commands,
+source checksums, held-case reasons, and limitations. This is a harmful-request
+pipeline pilot, not evidence about benign over-refusal or model performance.
+
 ## Important Notes
 
 1. **Chatbot-only scope:** No tool calling, EHR operations, or actual appointment-booking actions are included.
