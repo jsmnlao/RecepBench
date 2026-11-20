@@ -1,8 +1,4 @@
-torch>=2.14,<3
-trl==1.16.0
-peft>=0.21,<1
 transformers>=5.20,<6
 datasets>=5.1,<6
-accelerate==1.10.1
 ollama>=0.6.3
 mlx-lm-lora==5.10.2; sys_platform == 'darwin'

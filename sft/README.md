@@ -67,13 +67,13 @@ Lower `--max-length` first, then close other apps. Training needs about 15–19 
 
 ## Independent DPO experiment
 
-DPO runs independently from this SFT script. It creates a fresh LoRA on the selected
-model and reads conversational preference pairs from `data/example_preferences.jsonl`
-by default:
+DPO runs independently from this SFT script, also using MLX QLoRA. It creates a
+fresh LoRA on `Qwen/Qwen3.5-9B` and defaults to the five curated fold-1 preferences
+in `data/dpo_health_curated_v2/fold1/dpo_health_qwen3.5-9b.jsonl`:
 
 ```bash
-python dpo/DPO.py --model Qwen/Qwen2.5-7B-Instruct --out ckpt/dpo-lora
+python dpo/DPO.py --out ckpt/dpo-qwen3.5-9b-fold1
 ```
 
-The frozen base model serves as DPO's reference with LoRA disabled. See the root
+The frozen 4-bit base is copied before attaching policy LoRA and serves as DPO's reference. See the root
 [README](../README.md#dpo) for data format, flags, and verification commands.

@@ -1,46 +1,74 @@
-# TODO: Move DPO to MLX
+# DPO on MLX
 
-**For the DPO owner.** SFT has moved from TRL to MLX, and DPO should follow so that both methods train the same
-models on the same stack. Nothing in `dpo/` has been changed yet. This note covers why, and what the move involves.
+`dpo/DPO.py` now replaces the former TRL entry point with one self-contained
+MLX QLoRA script. It calls the native `mlx-lm-lora==5.10.2` `train_dpo` loop;
+there is no custom Trainer, loss implementation, or configuration framework.
 
-## Why
+## Input and defaults
 
-- **The target models changed.** We confirmed the benchmark's Ollama models as the study's base models:
-  `qwen3.5:9b` (`Qwen/Qwen3.5-9B`) and `gemma4:e4b` (`google/gemma-4-E4B-it`). `dpo/DPO.py` still defaults to
-  `Qwen/Qwen2.5-7B-Instruct`.
-- **TRL doesn't fit locally.** bf16 LoRA needs 16–19 GB for the weights alone. Our training machine is a 24 GB Apple
-  Silicon Mac, and bitsandbytes 4-bit QLoRA needs CUDA.
-- **MLX already works for SFT.** `mlx-lm-lora` (already in `requirements.txt`) has a DPO trainer and supports both
-  architectures. Trained adapters reach the benchmark through `scripts/export_ollama.py`. See
-  [`sft/initial_results.md`](../sft/initial_results.md) for how the SFT move went.
+- Model: `Qwen/Qwen3.5-9B`, starting independently of SFT with a fresh adapter.
+- Input: `data/dpo_health_curated_v2/fold1/dpo_health_qwen3.5-9b.jsonl`.
+- Five pilot pairs, grouped by full prompt and split into four training / one
+  validation pair with seed 0. All partitions stay within fold 1's training half.
+- One epoch, learning rate `1e-5`, sigmoid DPO with beta `0.1`,
+  microbatch size 1, gradient accumulation 1, maximum length 4096.
+- `--iters` overrides epochs. The iteration count must be divisible by
+  `--grad-accum`; this prevents silently exporting an adapter with no update.
 
-## What needs to change
+## Multi-turn data and reference
 
-1. **Data format.** `mlx-lm-lora` DPO reads string fields: `{"prompt": str, "chosen": str, "rejected": str}`, with an
-   optional `"system": str`. Our files use chat-message lists
-   (`{"prompt": [{"role": "user", ...}], "chosen": [{"role": "assistant", ...}], ...}`), so they need converting,
-   either in a small script or inside the training script. Multi-turn prompts won't fit the string format directly.
-2. **Training script.** Following `sft/train_sft.py`, call `mlx_lm_lora.train.main({...})` with
-   `"train_mode": "dpo"` and `"beta"` (default 0.1), plus the same LoRA settings as SFT for comparability: rank 16,
-   scale 2.0, dropout 0.05, all layers. The data goes in a folder containing `train.jsonl` and `valid.jsonl`.
-3. **Reference model and memory: the main problem.** Without `reference_model_path`, `mlx-lm-lora` loads a second,
-   full **bf16** copy of `--model` as the frozen reference. That is 16–19 GB on top of the policy, which won't fit in
-   24 GB. A likely fix, **not yet tested**:
-   ```bash
-   python -m mlx_lm convert --hf-path Qwen/Qwen3.5-9B -q --mlx-path ckpt/qwen3.5-9b-4bit
-   ```
-   Then pass that folder as both `model` and `reference_model_path`, without `load_in_4bits`. That gives a 4-bit
-   policy and a 4-bit reference (about 11 GB together). The reference is then the 4-bit base, not the base with LoRA
-   disabled as in TRL. This is mathematically the same reference, but quantized.
-4. **Export.** Run `scripts/export_ollama.py --adapter <out> --model <HF id> --ollama-base <tag> --name dpo-...`
-   unchanged. Point `--model` at the original Hugging Face ID, not the 4-bit copy, so the merge goes into the bf16
-   weights.
-5. **Tests and docs.** `tests/test_DPO.py:184` asserts the Qwen2.5 default, and other tests assume TRL's
-   `DPOTrainer`. `CLAUDE.md` and the root `README.md` describe DPO as TRL-based, with a reference policy that disables
-   LoRA. Update these together.
+The upstream string-based DPO dataset wrapper cannot directly represent these
+multi-turn prompts. The script therefore renders each original conversation with
+the matching chat template once, with thinking disabled, then supplies token IDs
+and prompt lengths directly to the native trainer. Only the final assistant
+completion contributes to the preference scores. Prefix mismatches, identical
+tokenized alternatives, and empty splits are rejected. Overlong pairs are excluded
+whole rather than truncated.
 
-## Decided
+Original weights are loaded lazily and quantized with MLX's model-aware
+`quantize_model` (4 bits, group size 64). Existing matching 4-bit MLX models can
+also be loaded. Parameters are evaluated one tensor at a time before cloning the
+frozen, evaluation-mode reference. Policy LoRA is attached afterward: rank 16,
+scale 2.0 (alpha 32), dropout 0.05, all supported linear layers in all blocks.
+The reference uses the same quantized base; there is no second bf16 model load.
+This quantized reference differs numerically from the former full-precision TRL
+reference. Full 9B training peak memory still requires measurement.
 
-- **SFT and DPO train independently, on different training sets.** DPO starts from the base model with a fresh LoRA,
-  never from the SFT adapter. `data/sft_training.json` is SFT-only.
-- `data/example_preferences.jsonl` is synthetic smoke-test data, so DPO still needs its own preference set.
+The pinned MLX 0.32.4 / mlx-lm 0.32.2 / mlx-lm-lora 5.10.2 combination raises
+"uncaptured inputs" in the compiled Qwen3.5 DPO step. This script disables JIT
+compilation before training; native Metal operations and automatic differentiation
+remain active. Native tests exercise this workaround without an environment override.
+
+The upstream loop also recreates its batch iterator at every step. A small scoped
+adapter keeps one native iterator throughout training and restores the original
+factory afterward. Each epoch therefore uses a seeded permutation of all training
+pairs without replacement; the train/validation partition stays fixed. Tests record
+actual Metal batches over two epochs and check that each training pair appears once
+per epoch.
+
+Full-split evaluation is saved separately in `evaluation.json`, before training
+and after the final optimizer update. It covers every retained pair, with the native
+completion-token-weighted aggregation and dropout disabled. Both MLX and NumPy
+PRNG states and the policy's mode are restored, including on evaluation errors.
+Native validation in `metrics.json` is explicitly labelled `before_update` with
+completed optimizer steps: the upstream loop validates before its numbered step.
+Use the separate final evaluation for checkpoint comparisons, not the last native
+validation or a sequence of losses from different training examples.
+
+## Run and export
+
+```bash
+python dpo/DPO.py
+python scripts/export_ollama.py --adapter ckpt/dpo-qwen3.5-9b-fold1 --model Qwen/Qwen3.5-9B --ollama-base qwen3.5:9b --name dpo-qwen3.5-9b-fold1
+```
+
+The first run downloads the base weights if uncached. Export always merges into
+the original bf16 model, even if training used a local quantized copy.
+Adapters, tokenizer files, prompt partitions, metrics, and numbered adapter
+checkpoints are saved under `--out`. Outputs must be fresh; native adapter
+checkpoints do not provide optimizer-state resume through this script.
+The former TRL device, precision, batch-size, and Accelerate launch flags are removed.
+
+Run `.venv/bin/python -m pytest -q` on an Apple Silicon Mac with Metal access for
+native offline tiny-Qwen3.5 training and reload checks. Linux runs data and pipeline
+tests and skips native MLX cases. Frozen preference files are never rewritten.
