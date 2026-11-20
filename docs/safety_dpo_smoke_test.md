@@ -12,8 +12,8 @@ cases. Of these, 79 are assistant-screened pilot pairs (65 training / 14 validat
 and seven full pairs remain in a separate review file, including the original four
 holds. A frozen grouped 69/17 assignment is retained without reshuffling after
 screening. The MLX entry point now accepts explicit validation data to preserve
-these partitions. Local checks passed: 63 tests, lint, source integrity, and exact
-dataset replay; five native MLX tests were skipped because MLX is unavailable.
+these partitions. Local checks passed: all 68 tests, including all five native
+MLX tiny-model tests, plus lint, source integrity, and exact dataset replay.
 Human/domain approval and target-tokenizer checks remain pending. All 86 prompts
 overlap the earlier SFT input, so this is not a clean final SFT-to-DPO evaluation.
 
@@ -178,15 +178,17 @@ The evaluation owner needs fresh cases held out from all training stages.
 The candidates are synthetic and not model-specific or on-policy. Source styles,
 repetitive refusals, and related prompts can create shortcuts. This dataset adds
 benign-request comparisons but does not demonstrate reduced over-refusal, improved
-safety, or HIPAA compliance. No target-model generation/training, native MLX
-training verification, target-tokenizer length checks, or model-quality evaluation
-is performed. The original SFT classifier remains a separate pilot; this task
-does not choose independent DPO versus an SFT initialization.
+safety, or HIPAA compliance. No target-model generation/training, target-tokenizer
+length checks, or model-quality evaluation is performed. Native MLX verification
+uses an offline tiny model only. The original SFT classifier remains a separate
+pilot; this task does not choose independent DPO versus an SFT initialization.
 
 ## Local verification on November 20, 2026
 
-- **63 tests passed; five native MLX tests skipped** because MLX is not installed
-  in this environment. Native target-model training was not attempted.
+- **68 tests passed, zero skipped**, in 24.95 seconds after installing the pinned
+  MLX stack. The five previously skipped native tests all ran on this Mac's Metal
+  GPU, using a randomly initialized tiny two-layer Qwen3.5 model. No pretrained
+  Qwen/Gemma weights were downloaded and no target-model training was attempted.
 - Repository-wide Ruff lint and all workflow formatting checks passed.
 - All 86 complete candidate pairs are source-bound and accounted for exactly once
   across the accepted and review-hold arrays; held drafts never enter either export.
@@ -195,3 +197,24 @@ does not choose independent DPO versus an SFT initialization.
   all eight HealthBench output checksums pass unchanged.
 - The original 16 prompt/chosen/rejected texts, `safety.json`, SFT input, and SFT
   trainer are unchanged. Git history retains the original 16-pair pilot revision.
+
+The [machine-readable native verification record](safety_dpo_native_verification.json)
+records the tested code commit, command, package versions, five native test cases,
+timings, and local artifact hashes. The native checks cover original/prequantized
+tiny bases, frozen base/reference behavior, adapter export/reload, accumulation,
+and evaluation random-stream/mode restoration.
+
+Environment: Apple Silicon `arm64`, macOS 15.3.2, Python 3.13.7, MLX/Metal 0.32.4,
+mlx-lm 0.32.2, and mlx-lm-lora 5.10.2. New distribution-listed installed files total
+approximately 181 MiB. `/usr/bin/time -l` reported a peak test-process memory
+footprint of approximately 0.81 GiB; this does not estimate full 9B training needs.
+
+To reproduce after installing the project's MLX packages:
+
+```bash
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+  .venv/bin/python -m pytest -q
+```
+
+Linux GitHub CI continues to skip the five native MLX cases by platform design;
+the 68/0 result is the local Apple Silicon run, not a claim that Linux ran Metal.

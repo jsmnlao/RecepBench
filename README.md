@@ -159,6 +159,11 @@ both original and prequantized bases and require no model downloads. Linux skips
 native MLX training. These tests do not establish that the full 9B run fits in memory.
 The included `data/example_preferences.jsonl` remains synthetic smoke data.
 
+The safety update's [native verification record](docs/safety_dpo_native_verification.json)
+reports all 68 tests passing on Apple Silicon, including the five native tiny-model
+tests. See the [handoff](docs/safety_dpo_smoke_test.md#local-verification-on-november-20-2026)
+for the environment, command, resource measurements, and limits of that result.
+
 ## Local backup
 
 The previous modular DPO implementation, tests, configs, documentation, and
