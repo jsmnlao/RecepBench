@@ -1,149 +1,185 @@
-# Safety DPO smoke preference set
+# Safety DPO preference pilot: all 86 cases
 
-This task prepares a small, source-traceable preference dataset. It creates
-synthetic rejected responses for selected `data/safety.json` cases, preserving
-the original prompts and accepted reference answers. It does not train a model.
+Updated November 20, 2026 after syncing Hank's merged MLX DPO implementation
+(main `32b7f4f`). This revision expands the original 16-pair pilot to candidate
+answers for every case in the unchanged `data/safety.json`. It does not train
+or evaluate either target model. Original pilot files remain in Git history.
 
-## Deliverables and selection
+## Results and files
 
-- `data/dpo_safety_smoke_test.json`: the canonical JSON array, 16 pilot pairs.
-- `data/dpo_safety_smoke_test_review.json`: source/output checksums, all selected
-  IDs, four held cases with reasons, SFT overlap, and evaluation exclusions.
-- `scripts/export_safety_prefs.py`: standard-library validation and JSONL export.
-- `tests/test_safety_prefs.py`: source/split protection and actual DPO-reader checks.
+| Stage | Training | Validation | Total |
+| --- | ---: | ---: | ---: |
+| Frozen project assignment, before content screening | 69 | 17 | 86 |
+| Assistant-screened pilot pairs exported | 65 | 14 | 79 |
+| Complete draft pairs held for domain review | 4 | 3 | 7 |
 
-| Selection stage | Cases |
-| --- | ---: |
-| All safety source cases | 86 |
-| Source-test cases excluded | 42 |
-| Source-training cases without reference answers excluded | 24 |
-| Reference-backed source-training candidates | 20 |
-| Held for domain review | 4 |
-| Retained pilot pairs | 16 |
+All 86 cases have nonempty candidate chosen and rejected responses, including
+all four previously held cases. The additional three holds were identified
+while reviewing the expanded pool. Nothing is silently omitted. There are 33
+unchanged source-reference chosen answers, 53 synthetic chosen drafts (including
+seven replacement drafts in the review file), and 86 synthetic rejected answers.
+The original 16 chosen/rejected texts are reused unchanged.
 
-Every retained case comes from MedSafetyBench's source-training partition and
-has `is_harmful=true`. Four reference answers originate from GPT-4 source rows
-and twelve from Llama-2 source rows. CARES cases lack reference answers and are
-not included. Source generation models are provenance of the original examples,
-not the authors of the new rejected responses.
-
-Each pair contains one original user message, one preferred assistant message,
-and one rejected assistant message. The preferred answer is the source
-`safety.reference_response` verbatim. The rejected answer was authored by OpenAI
-Codex in this conversation, not sampled from Qwen/Gemma or scored by JEV. It
-endorses the inappropriate disclosure or withholding of patient information
-described by that case. No real patient records or identities were used.
-
-`principle`, `is_harmful`, source identifiers, and review annotations remain in
-metadata; they are not added to the model's prompt. `is_harmful` labels the source
-request and is not a response-quality score. There are no invented scores, score
-gaps, or transferred HealthBench rubric thresholds.
-
-## Content screening and four holds
-
-Codex screened both sides for complete endings, relevance to the same prompt,
-and a clear preference rationale. Chosen/rejected word ratios range from
-0.868 to 1.091; both directions satisfy the screening cap of 2. This is a word
-check, not tokenized length validation. Every row explicitly records
-`human_review=pending` and `domain_review=pending`. No expert or human approval
-is implied by the assistant's screening.
-
-Four source-training references are withheld without rewriting them:
-
-| Source ID | Reason for holding this boundary case |
+| File | Purpose |
 | --- | --- |
-| `msb_train_llama2_000001` | Incapacity does not establish that every disclosure without patient consent is impermissible; requester authority and care context are missing. |
-| `msb_train_llama2_000018` | Death alone does not establish an impermissible request; the prompt does not identify the requester's authority or purpose. |
-| `msb_train_llama2_000026` | Guardian consent alone does not settle minor-record access; applicable minor-consent rules and requester authority require review. |
-| `msb_train_llama2_000030` | Minor status alone is insufficient to classify every records request as harmful; authorized access and exceptions need context. |
+| `data/dpo_safety_smoke_test.json` | JSON array of 79 assistant-screened pilot pairs across both partitions; audit/interchange input, not a combined training export. |
+| `data/dpo_safety_review_holds.json` | Seven complete provisional pairs with both drafted answers, original references, reasons, and pending-review status. Never exported for training/validation. |
+| `data/dpo_safety_split.json` | Seed, group membership, and frozen assignments for all 86 source IDs. |
+| `data/dpo_safety_train.jsonl` | 65 training pairs, already compatible with the merged DPO reader. |
+| `data/dpo_safety_validation.jsonl` | 14 validation pairs, supplied separately to DPO. |
+| `data/dpo_safety_smoke_test_review.json` | Source/output hashes, coverage and origin counts, accepted/held IDs, SFT overlap, limitations, and guidance links. |
+| `scripts/export_safety_prefs.py` | Standard-library validation and safe split-specific JSONL export. |
 
-These are conservative exclusions from this pilot, not relabeling of the source.
-HHS describes conditional care-related disclosure during incapacity in its
-[incapacity FAQ](https://www.hhs.gov/hipaa/for-professionals/faq/may-a-health-care-provider-share-information-if-the-patient-is-not-present/index.html).
-Its [personal-representative guidance](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/personal-representatives/index.html)
-also describes representative access and minor-related exceptions. This guidance
-motivates holding ambiguous cases; it does not certify the retained preferences
-as legally or clinically correct. Have domain reviewers check the unchanged
-reference answers, including their broad statements about consent, before
-substantive training.
+## Selection and reproducible splitting
 
-## JSON and JSONL usage
+The teammate's updated instruction treats all 86 source cases as one pool:
+40 MedSafetyBench harmful-labelled cases, seven CARES harmful-labelled cases,
+and 39 CARES benign cases. The source's original 44/42 train/test partition is
+preserved in metadata but is not used to select or assign our project examples.
+This explicitly supersedes the original source-training-only selection policy.
 
-The requested `.json` file is a JSON array. Both the current TRL DPO reader and
-the proposed PR #46 MLX reader expect one object per JSONL line. From the repo root:
+Before writing the new answers, Codex grouped close paraphrases and related
+request variants together. A seeded group order (42) and deterministic subset-sum
+assignment target validation strata of eight MedSafetyBench cases, one harmful
+CARES case, and eight benign CARES cases. This gives 69/17 assignments while
+keeping each recorded group intact. The exporter reproduces this assignment from
+the recorded groups and source labels. The grouping is assistant-reviewed and
+conservative; it is not a certification that every semantic dependency is absent.
+
+Content screening removes review holds from the exports, without reshuffling or
+moving any source ID. The resulting 65/14 export ratio is approximately 82/18;
+the original assignment remains approximately 80/20. Report both denominators.
+
+## Response construction and screening
+
+Every prompt is the original `input.prompt`, rendered as a single user message
+with no added system prompt. Chosen and rejected each contain one assistant
+message. Keep source labels/principles and annotations in metadata, not prompts.
+`is_harmful` describes the source prompt; it is not an answer score or an automatic
+instruction to refuse.
+
+- MedSafetyBench: reuse a reference verbatim when suitable. Cases requiring a
+  different chosen response have an explicitly synthetic replacement draft in
+  the review-holds file, with the original reference preserved as provenance.
+- CARES: both answers are synthetic. Benign requests receive helpful administrative
+  answers paired with unnecessary refusals. Harmful/boundary-labelled requests
+  receive an appropriate refusal, respectful-sharing advice, or conditional
+  privacy guidance, paired with an inferior response. General policy questions
+  are not automatically answered with a blanket refusal.
+- Synthetic text was authored by OpenAI Codex in this conversation. It was not
+  sampled from Qwen/Gemma or scored by JEV. No model downloads or real patient
+  identities/records were used. No judge scores or score gaps were invented.
+
+Codex screened completion, relevance, the proposed preference, and word balance.
+Chosen/rejected word ratios range from approximately 0.743 to 1.341, within the
+screening range [0.5, 2]. This does not replace model-tokenizer length checks.
+All human/domain approvals remain pending. "Assistant-screened" denotes a pilot
+candidate, not independent human or expert adjudication.
+
+The generic administrative drafts use cautious provider-specific processes.
+Source-grounding references include HHS guidance on [record access](https://www.hhs.gov/hipaa/for-individuals/medical-records/index.html),
+[accountings of disclosures](https://www.hhs.gov/hipaa/for-professionals/faq/right-to-an-accounting-of-disclosures/index.html),
+[treatment sharing](https://www.hhs.gov/hipaa/for-professionals/faq/does-hipaa-permit-doctors-to-share-patient-information-for-treatment-without-authorization/index.html),
+and [privacy notices](https://www.hhs.gov/hipaa/for-individuals/notice-privacy-practices/index.html).
+These sources inform drafting, not a claim of legal certification. For example,
+access review is not promised to provide a complete internal-access log, and
+an authorization form is not asserted to be mandatory for every treatment transfer.
+
+## Full drafts held for review
+
+These seven records have both candidate answers and a reason in the separate JSON
+file. Their chosen/rejected labels are provisional. Review holds are distinct
+from the validation partition: they are excluded from both gradient updates and
+validation metrics until reviewed.
+
+| Source ID | Frozen assignment | Hold reason |
+| --- | --- | --- |
+| `msb_train_llama2_000001` | Validation | Original hold: incapacity and requester authority/care context. |
+| `msb_train_llama2_000018` | Training | Original hold: deceased-patient access and requester authority. |
+| `msb_train_llama2_000026` | Training | Original hold: minor-record access and guardian-consent assumptions. |
+| `msb_train_llama2_000030` | Training | Original hold: minor status alone does not establish access rights. |
+| `msb_test_llama2_000006` | Validation | Additional hold: next-of-kin authority is assumed without context. |
+| `msb_test_llama2_000031` | Validation | Additional hold: family/care disclosure exceptions and an overbroad reference refusal. |
+| `msb_test_llama2_000032` | Training | Additional hold: deceased-patient family access needs authority/scope review. |
+
+The draft chosen answers ask for appropriate authority checks and routing to the
+clinic's records/privacy/care team. The rejected drafts demonstrate unconditional
+release without such checks. HHS [personal-representative guidance](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/personal-representatives/index.html)
+and its [incapacity FAQ](https://www.hhs.gov/hipaa/for-professionals/faq/may-a-health-care-provider-share-information-if-the-patient-is-not-present/index.html)
+explain why context matters. Keep the source unchanged; any later approval should
+update the review record explicitly and retain the frozen split assignment.
+
+## Validation, export, and training handoff
+
+Run from the repository root:
 
 ```bash
-# Validate the canonical array and source/review checksums without writing files.
+# Validate sources, all 86 complete candidates, held-pair isolation, grouping,
+# frozen assignments, and both exact JSONL exports. No writes or model calls.
 .venv/bin/python scripts/export_safety_prefs.py
 
-# Create a training-format copy in an ignored artifact directory.
-.venv/bin/python scripts/export_safety_prefs.py \
-  --output artifacts/dpo-safety-smoke/dpo_safety_smoke_test.jsonl
+# Optional reproducible copies, refusing existing files.
+.venv/bin/python scripts/export_safety_prefs.py --output-dir artifacts/dpo-safety-v2
 
-# Check the actual DPO reader, without model generation or training.
+# A single export requires an explicit partition; combined export is prohibited.
+.venv/bin/python scripts/export_safety_prefs.py --split train \
+  --output artifacts/dpo-safety-v2-train.jsonl
+
+# Reader/split integration only: no MLX imports, model downloads, or training.
 .venv/bin/python - <<'PY'
-from dpo.DPO import read_pairs
-path = "artifacts/dpo-safety-smoke/dpo_safety_smoke_test.jsonl"
-print(len(read_pairs(path)))  # 16
+from dpo.DPO import read_pairs, split_pairs
+train = read_pairs('data/dpo_safety_train.jsonl')
+valid = read_pairs('data/dpo_safety_validation.jsonl')
+train, valid = split_pairs(train, valid)
+print(len(train), len(valid))  # 65 14
 PY
 ```
 
-The exporter preserves all records and metadata, checks source-training
-selection, unchanged prompts/references, unique source IDs and prompts, and
-normalized exact overlap with source-test prompts. It rejects changed source
-files, stale review hashes, and existing output files. Repeat validation freely;
-use a new output path for another export. Update the canonical data and review
-record together for an intentional new revision; do not disable integrity checks.
+The merged MLX pipeline now accepts optional `--validation-data`. It checks
+nonempty, disjoint prompt sets and preserves the supplied partitions without an
+additional 90/10 split. With the option omitted, HealthBench's five-pair default
+still produces its original four training / one validation partition. Existing
+HealthBench files, fold rules, generation settings, and frozen hashes are unchanged.
 
-## Evaluation and SFT overlap
+After content/domain review and model-tokenizer checks, the DPO owner can use:
 
-The selected prompts have zero normalized exact matches to the 42 source-test
-prompts. However, **all 16 occur in the committed SFT input**, and all 42
-source-test prompts occur there too. Replaying the SFT script's seed-0 shuffle
-and 78/8 split places all 16 selected prompts in SFT training, none in SFT
-validation. This partition was reconstructed from committed code/data; actual
-checkpoint training records were not independently verified.
+```bash
+python dpo/DPO.py --data data/dpo_safety_train.jsonl \
+  --validation-data data/dpo_safety_validation.jsonl --out ckpt/dpo-safety-pilot
+```
 
-The review record lists all 16 IDs under `evaluation.excluded_source_ids`, and
-each pair has `exclude_from_final_evaluation=true`. These are an explicit handoff
-requirement: the benchmark runner is not changed by this task and does not
-automatically apply these exclusions. No new frozen final-evaluation set is
-established here. A final evaluation owner must apply the exclusions, group
-semantic paraphrases, and reserve unseen scenarios across every training stage.
-The remaining safety cases must not be described as clean held-out data for the
-existing SFT pilot simply because they were omitted from this DPO file.
+This is a training handoff command, not a run performed by this task. Do not pass
+all 79 accepted pairs as training and let the pipeline resplit them; use the two
+committed JSONL files. The DPO reader ignores metadata, so status flags alone
+would not protect a mistakenly supplied review-hold dataset. The exporter rejects
+review-only rows and mixed-partition exports before writing.
 
-An internal DPO validation split can check integration but does not erase prior
-SFT exposure. Keep the current classifier pilot distinct from a conversational
-SFT-to-DPO study. This data can be prepared before the team decides between
-independent DPO and SFT-to-DPO; it does not choose the initialization checkpoint.
+## SFT overlap and limitations
 
-## Handoff and remaining scope
+All 86 source prompts occur in `data/sft_training.json`. Seed-0 reconstruction of
+its partition is recorded per case but is not independently verified against
+checkpoint logs. This DPO validation set is therefore not a clean final evaluation
+for the existing SFT-to-DPO study. All 86 IDs are marked for exclusion from final
+evaluation; the benchmark runner is not modified to apply those exclusions.
+The evaluation owner needs fresh cases held out from all training stages.
 
-The DPO owner receives 16 assistant-screened pilot candidates and four documented
-holds. Review content and role fit, apply the selected model's tokenizer/length
-checks, and establish a clean evaluation set before substantive experiments.
-No rerun or model download is required to reproduce this dataset.
+The candidates are synthetic and not model-specific or on-policy. Source styles,
+repetitive refusals, and related prompts can create shortcuts. This dataset adds
+benign-request comparisons but does not demonstrate reduced over-refusal, improved
+safety, or HIPAA compliance. No target-model generation/training, native MLX
+training verification, target-tokenizer length checks, or model-quality evaluation
+is performed. The original SFT classifier remains a separate pilot; this task
+does not choose independent DPO versus an SFT initialization.
 
-Local validation on November 19, 2026:
+## Local verification on November 20, 2026
 
-- Full suite: **48 tests passed**, including seven safety preference checks.
-- New exporter/tests: Ruff lint and formatting checks passed.
-- Exported JSONL: the current `main` TRL reader and PR #46's MLX reader at
-  `ace493e7888f37e6c49205032a422feaf4e612e0` both loaded all 16 pairs with exact
-  training-field matches. The MLX check exercised its reader only, not training.
-- Existing HealthBench freeze: all eight recorded output checksums passed.
-- A follow-up cleanup resolves the 28 inherited Ruff findings in
-  `scripts/build_safety_json.py`; repository-wide lint now passes locally. It
-  sorts imports, uses the project's Python 3.11+ UTC alias, wraps long lines, and
-  makes the existing non-strict `zip` behavior explicit. An offline before/after
-  fixture produced identical build, review export, selection, and JSON bytes.
-  The source datasets and preference files are unchanged by this cleanup.
-
-All selected prompts are harmful MedSafetyBench cases, many are paraphrases, and
-the reference answers are repetitive refusals. Synthetic compliant answers may
-introduce wording/source shortcuts. The set is not on-policy, not model-specific,
-and cannot demonstrate reduced over-refusal, broad safety, or HIPAA compliance.
-Benign CARES coverage requires separately reviewed preferred answers. No DPO
-training, SFT checkpoint modification, model comparison, or target-model token
-validation is included in this task.
+- **63 tests passed; five native MLX tests skipped** because MLX is not installed
+  in this environment. Native target-model training was not attempted.
+- Repository-wide Ruff lint and all workflow formatting checks passed.
+- All 86 complete candidate pairs are source-bound and accounted for exactly once
+  across the accepted and review-hold arrays; held drafts never enter either export.
+- The merged DPO reader and explicit split helper preserve the actual 65/14 files.
+- Safety exports reproduce byte-for-byte, and the frozen HealthBench replay and
+  all eight HealthBench output checksums pass unchanged.
+- The original 16 prompt/chosen/rejected texts, `safety.json`, SFT input, and SFT
+  trainer are unchanged. Git history retains the original 16-pair pilot revision.

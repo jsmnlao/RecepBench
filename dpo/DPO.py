@@ -71,6 +71,26 @@ def encode_pairs(rows, tokenizer, max_length):
     return encoded
 
 
+def split_pairs(rows, validation_rows=None, seed=0):
+    """Use explicit disjoint validation rows, or preserve the default 90/10 split."""
+    def key(row):
+        return json.dumps(row["prompt"], sort_keys=True)
+
+    if validation_rows is not None:
+        if not rows or not validation_rows:
+            raise ValueError("Explicit training and validation data must both be nonempty")
+        if {key(row) for row in rows} & {key(row) for row in validation_rows}:
+            raise ValueError("Training and validation data share prompts")
+        return [rows, validation_rows]
+    prompts = sorted({key(row) for row in rows})
+    if len(prompts) < 2:
+        raise ValueError("Need at least two distinct prompts for training and validation")
+    random.Random(seed).shuffle(prompts)
+    heldout = set(prompts[:max(1, math.ceil(len(prompts) * 0.1))])
+    return [[row for row in rows if (key(row) in heldout) == valid]
+            for valid in (False, True)]
+
+
 def evaluate_pairs(model, reference, dataset, beta, max_length):
     """Evaluate every pair with the native token-weighted metric, without changing RNGs."""
     import mlx.core as mx
@@ -99,6 +119,9 @@ def evaluate_pairs(model, reference, dataset, beta, max_length):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", default=str(DEFAULT_DATA))
+    p.add_argument(
+        "--validation-data", help="Separate JSONL validation file; disables auto-splitting"
+    )
     p.add_argument("--model", default="Qwen/Qwen3.5-9B")
     p.add_argument("--out", default="ckpt/dpo-qwen3.5-9b-fold1")
     p.add_argument("--epochs", type=int, default=1)
@@ -116,13 +139,8 @@ def main(argv=None):
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError(f"Output is not empty: {out}; use a new --out")
     rows = read_pairs(a.data)
-    prompts = sorted({json.dumps(r["prompt"], sort_keys=True) for r in rows})
-    if len(prompts) < 2:
-        raise ValueError("Need at least two distinct prompts for training and validation")
-    random.Random(a.seed).shuffle(prompts)
-    heldout = set(prompts[:max(1, math.ceil(len(prompts) * 0.1))])
-    splits = [[r for r in rows if (json.dumps(r["prompt"], sort_keys=True) in heldout) == valid]
-              for valid in (False, True)]
+    validation = read_pairs(a.validation_data) if a.validation_data else None
+    splits = split_pairs(rows, validation, a.seed)
 
     # Keep data loading/help usable on Linux; GPU imports belong only to training.
     import mlx.core as mx

@@ -47,10 +47,13 @@ jobs:
           python -m ruff format --check
           scripts/build_health_prefs.py scripts/curate_health_prefs.py
           tests/test_build_health_prefs.py tests/test_curate_health_prefs.py
+          scripts/export_safety_prefs.py tests/test_safety_prefs.py tests/test_DPO_splits.py
       - name: Run offline tests
         run: python -m pytest -q
       - name: Verify frozen pilot files
         run: python scripts/curate_health_prefs.py --verify
+      - name: Verify safety candidates, review holds, and frozen split exports
+        run: python scripts/export_safety_prefs.py
       - name: Reproduce frozen candidates from committed caches
         run: |
           python scripts/curate_health_prefs.py --output-dir "$RUNNER_TEMP/healthbench-curation"

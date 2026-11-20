@@ -85,19 +85,26 @@ receptionist-role compliance or privacy safety. Review selected answers before t
 
 ## Safety DPO smoke preferences
 
-`dpo_safety_smoke_test.json` is a JSON array of **16 assistant-screened pilot
-preferences** from source-training cases in `safety.json`. Chosen answers preserve
-the source references; rejected answers are explicitly synthetic. Four additional
-reference-backed cases are held for domain review. The review record is
-`dpo_safety_smoke_test_review.json`; human/domain approval remains pending.
+The updated task treats all **86 safety cases** as one pool, retaining original
+source splits only as provenance. All cases have complete candidate chosen and
+rejected responses. The frozen grouped seed-42 assignment is **69 train / 17
+validation**; after seven review holds are excluded, the JSONL exports contain
+**65 training / 14 validation pairs**. Original prompts, labels, and references
+in `safety.json` remain unchanged.
 
-Convert the array to conversational JSONL with `scripts/export_safety_prefs.py`.
-All 16 selected prompts also occur in the SFT input and must be excluded from
-final evaluation. Source-test labels alone do not establish a clean SFT-to-DPO
-holdout. The recorded exclusion IDs are not automatically applied by the benchmark
-runner. See [the safety pilot handoff](../docs/safety_dpo_smoke_test.md) for commands,
-source checksums, held-case reasons, and limitations. This is a harmful-request
-pipeline pilot, not evidence about benign over-refusal or model performance.
+- `dpo_safety_smoke_test.json`: 79 assistant-screened pilot pairs, both partitions.
+- `dpo_safety_review_holds.json`: seven full provisional pairs with both answers,
+  reasons, and pending review, including the original four ambiguous cases.
+- `dpo_safety_split.json`: all-case groups, seed, and frozen membership.
+- `dpo_safety_train.jsonl` / `dpo_safety_validation.jsonl`: training-ready format;
+  use the pipeline's `--validation-data` option to preserve their assignments.
+- `dpo_safety_smoke_test_review.json`: checksums, origins, counts, and SFT overlap.
+
+Human/domain approval remains pending. All 86 prompts also occur in the prior
+SFT input and cannot establish a clean final SFT-to-DPO evaluation. The exclusion
+IDs are not automatically applied by the benchmark runner. Validate/export with
+`scripts/export_safety_prefs.py`; it prevents held pairs or mixed partitions from
+being exported for training. See [the handoff](../docs/safety_dpo_smoke_test.md).
 
 ## Important Notes
 

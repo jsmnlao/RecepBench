@@ -10,6 +10,9 @@ there is no custom Trainer, loss implementation, or configuration framework.
 - Input: `data/dpo_health_curated_v2/fold1/dpo_health_qwen3.5-9b.jsonl`.
 - Five pilot pairs, grouped by full prompt and split into four training / one
   validation pair with seed 0. All partitions stay within fold 1's training half.
+- Optional `--validation-data` supplies an explicit disjoint JSONL validation file
+  and disables that internal split. The safety task uses it to preserve its saved
+  grouped partition; it does not change the HealthBench defaults or fold rules.
 - One epoch, learning rate `1e-5`, sigmoid DPO with beta `0.1`,
   microbatch size 1, gradient accumulation 1, maximum length 4096.
 - `--iters` overrides epochs. The iteration count must be divisible by
