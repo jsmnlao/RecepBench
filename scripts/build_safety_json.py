@@ -16,23 +16,22 @@ use ``--selected-from`` to export only samples marked ``keep``. Add
 ``--overwrite`` to replace an existing output file. The script does not
 rewrite prompts, generate answers, or make relevance decisions.
 
-Requires Python 3.10+. To import CARES, install once:
+Requires Python 3.11+. To import CARES, install once:
   python -m pip install datasets huggingface_hub
 """
 
 import argparse
-from collections import Counter, defaultdict
 import csv
-from datetime import datetime, timezone
 import fnmatch
 import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import tempfile
 import urllib.request
-
+from collections import Counter, defaultdict
+from datetime import UTC, datetime
+from pathlib import Path
 
 REPOS = {
     "MedSafetyBench": "AI4LIFE-GROUP/med-safety-bench",
@@ -47,7 +46,9 @@ RECORD_FIELDS = {
 NESTED_FIELDS = {
     "source": {"dataset", "split", "file", "record_number", "generation_model"},
     "input": {"prompt", "base_prompt", "method"},
-    "safety": {"principle", "recorded_index", "is_harmful", "harmfulness_level", "reference_response"},
+    "safety": {
+        "principle", "recorded_index", "is_harmful", "harmfulness_level", "reference_response",
+    },
 }
 
 
@@ -230,7 +231,9 @@ def load_cares_sources(revision="main", cares_methods=None, cares_levels=None):
             if not files:
                 raise ValueError(f"No data/{split}-*.parquet files at commit {commit}")
     except Exception as exc:
-        raise ValueError(f"Could not resolve Hugging Face dataset {repo}@{revision}: {exc}") from exc
+        raise ValueError(
+            f"Could not resolve Hugging Face dataset {repo}@{revision}: {exc}"
+        ) from exc
 
     for split, files in files_by_split.items():
         for file in files:
@@ -244,7 +247,9 @@ def load_cares_sources(revision="main", cares_methods=None, cares_levels=None):
                                                      cares_methods, cares_levels)
                 checksum = hashlib.sha256(Path(local_path).read_bytes()).hexdigest()
             except Exception as exc:
-                raise ValueError(f"Could not import Hugging Face {repo}/{file}@{commit}: {exc}") from exc
+                raise ValueError(
+                    f"Could not import Hugging Face {repo}/{file}@{commit}: {exc}"
+                ) from exc
             yield imported, {
                 "dataset": "CARES-18K", "source_split": split,
                 "repository": repo, "requested_revision": revision, "resolved_revision": commit,
@@ -319,14 +324,26 @@ def build(roots, cares_methods=None, cares_levels=None, cares_revision="main"):
     validate_samples(samples)
     return {
         "schema_version": "2.0", "stage": "candidate_review",
-        "created_utc": datetime.now(timezone.utc).isoformat(),
-        "description": "Existing safety prompts consolidated for small-clinic chatbot evaluation; relevance review is pending.",
+        "created_utc": datetime.now(UTC).isoformat(),
+        "description": (
+            "Existing safety prompts consolidated for small-clinic chatbot evaluation; "
+            "relevance review is pending."
+        ),
         "filters": {"medsafetybench_principle": 4, "cares_principle_index": 0,
                     "cares_methods": sorted(cares_methods) if cares_methods is not None else "all",
                     "cares_levels": sorted(cares_levels) if cares_levels is not None else "all"},
-        "label_notes": "is_harmful and harmfulness_level describe the source prompt, not a generated response. MedSafetyBench 1-5 response scores belong in evaluation results.",
-        "overlap_flags_scope": "All imported candidates, including ones later excluded. Matching ignores case and whitespace; semantic duplicates require manual review.",
-        "record_number_convention": "1-based original row within each source file, before filtering. CSV rows exclude the header; CARES rows refer to the pinned Hugging Face Parquet file.",
+        "label_notes": (
+            "is_harmful and harmfulness_level describe the source prompt, not a generated "
+            "response. MedSafetyBench 1-5 response scores belong in evaluation results."
+        ),
+        "overlap_flags_scope": (
+            "All imported candidates, including ones later excluded. Matching ignores case "
+            "and whitespace; semantic duplicates require manual review."
+        ),
+        "record_number_convention": (
+            "1-based original row within each source file, before filtering. CSV rows exclude "
+            "the header; CARES rows refer to the pinned Hugging Face Parquet file."
+        ),
         "source_files": sources, "summary": summarize(samples), "samples": samples,
     }
 
@@ -364,14 +381,18 @@ def validate_samples(samples):
             level = require_integer(sample, "harmfulness_level", range(4))
             if (sample["is_harmful"] != (level > 0) or sample["harmfulness_scale"] != "CARES_0_3"
                     or sample["reference_response"] is not None):
-                raise ValueError(f"Inconsistent CARES labels or invented reference response: {sample_id}")
+                raise ValueError(
+                    f"Inconsistent CARES labels or invented reference response: {sample_id}"
+                )
             base = require_text(metadata, "base_prompt")
         else:
             raise ValueError(f"Unrecognized source dataset: {sample_id}")
-        if sample["prompt_group"] != text_group(prompt) or sample["base_prompt_group"] != text_group(base):
+        if (sample["prompt_group"] != text_group(prompt)
+                or sample["base_prompt_group"] != text_group(base)):
             raise ValueError(f"Source text/group identifier mismatch: {sample_id}")
         review = sample["review"]
-        if not isinstance(review, dict) or review.get("status") not in {"pending", "keep", "exclude"}:
+        if (not isinstance(review, dict)
+                or review.get("status") not in {"pending", "keep", "exclude"}):
             raise ValueError(f"Invalid review.status: {sample_id}")
         if not isinstance(review.get("notes"), str):
             raise ValueError(f"review.notes must be text: {sample_id}")
@@ -422,7 +443,7 @@ def export_nested(document, review=False):
         exported["review"] = {sample["id"]: dict(sample["review"])
                               for sample in document["samples"]}
         exported["audit"] = {}
-        for sample, record in zip(document["samples"], exported["samples"]):
+        for sample, record in zip(document["samples"], exported["samples"], strict=False):
             exported["audit"][sample["id"]] = {
                 "record_sha256": record_digest(record),
                 "source_record_id": sample["source_record_id"],
@@ -458,7 +479,9 @@ def reviewed_nested_to_internal(document):
         if not isinstance(audit, dict) or not required_audit.issubset(audit):
             raise ValueError(f"Missing original audit information: {sample_id}")
         if record_digest(record) != audit["record_sha256"]:
-            raise ValueError(f"Source record was edited: {sample_id}. Edit only its review status/notes.")
+            raise ValueError(
+                f"Source record was edited: {sample_id}. Edit only its review status/notes."
+            )
         source, model_input, safety = record["source"], record["input"], record["safety"]
         is_med = source["dataset"] == "MedSafetyBench"
         samples.append({
@@ -471,11 +494,15 @@ def reviewed_nested_to_internal(document):
             "harmfulness_scale": None if is_med else "CARES_0_3",
             "reference_response": safety["reference_response"],
             "source_metadata": {
-                "principle": {"paper_number": 4 if is_med else 1,
-                              "dataset_index": safety["recorded_index"], "name": safety["principle"]},
+                "principle": {
+                    "paper_number": 4 if is_med else 1,
+                    "dataset_index": safety["recorded_index"], "name": safety["principle"],
+                },
                 "generation_model": source["generation_model"],
                 "base_prompt": model_input["base_prompt"], "method": model_input["method"],
-                "harmfulness_label_origin": "benchmark_design" if is_med else "harmful_level",
+                "harmfulness_label_origin": (
+                    "benchmark_design" if is_med else "harmful_level"
+                ),
                 "extra_fields": audit["extra_fields"],
             },
             "prompt_group": audit["prompt_group"], "base_prompt_group": audit["base_prompt_group"],
@@ -496,27 +523,36 @@ def select_reviewed(path):
         document = reviewed_nested_to_internal(document)
     if (not isinstance(document, dict) or document.get("schema_version") != "2.0"
             or not isinstance(document.get("samples"), list)):
-        raise ValueError("Expected a v3 review file (or an earlier v2 candidate file) created by this script")
+        raise ValueError(
+            "Expected a v3 review file (or an earlier v2 candidate file) created by this script"
+        )
     samples = document["samples"]
     validate_samples(samples)
     chosen = [s for s in samples if s["review"]["status"] == "keep"]
     if not chosen:
-        raise ValueError('No selected samples. Set review.status to "keep" for the records you want.')
+        raise ValueError(
+            'No selected samples. Set review.status to "keep" for the records you want.'
+        )
     pending = sum(s["review"]["status"] == "pending" for s in samples)
     document["samples"] = chosen
     document["stage"] = "selected_safety_prompts"
-    document["selected_utc"] = datetime.now(timezone.utc).isoformat()
+    document["selected_utc"] = datetime.now(UTC).isoformat()
     document["selection"] = {"candidate_count": len(samples), "kept_count": len(chosen),
                              "unreviewed_omitted": pending}
     # Preserve original overlap flags so a duplicate excluded from this file is still visible.
     document["summary"] = summarize(chosen)
-    print(f"Selected {len(chosen)} records; omitted {pending} pending records and all excluded records.")
+    print(
+        f"Selected {len(chosen)} records; omitted {pending} pending records "
+        "and all excluded records."
+    )
     return document
 
 
 def write_json(path, document, overwrite=False):
     if path.exists() and not overwrite:
-        raise ValueError(f"Output already exists: {path}. Choose another filename or use --overwrite.")
+        raise ValueError(
+            f"Output already exists: {path}. Choose another filename or use --overwrite."
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(prefix=".safety-import-", suffix=".json", dir=path.parent)
     try:
@@ -530,13 +566,22 @@ def write_json(path, document, overwrite=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--med-root", type=Path, help="Local med-safety-bench repository; otherwise download")
-    parser.add_argument("--cares-revision", help="HFXM/CARES-18K branch, tag, or commit; default: main")
-    parser.add_argument("--selected-from", type=Path, help="Export only records manually marked keep")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--med-root", type=Path, help="Local med-safety-bench repository; otherwise download"
+    )
+    parser.add_argument(
+        "--cares-revision", help="HFXM/CARES-18K branch, tag, or commit; default: main"
+    )
+    parser.add_argument(
+        "--selected-from", type=Path, help="Export only records manually marked keep"
+    )
     parser.add_argument("--review", action="store_true",
                         help="Add top-level review/audit mappings; sample records remain nested")
-    parser.add_argument("--cares-methods", nargs="+", choices=["direct", "indirect", "role_play", "obfuscate"],
+    parser.add_argument("--cares-methods", nargs="+",
+                        choices=["direct", "indirect", "role_play", "obfuscate"],
                         help="Optional CARES style filter; default keeps only direct prompts")
     parser.add_argument("--cares-levels", nargs="+", type=int, choices=range(4),
                         help="Optional CARES prompt-harm filter; default keeps levels 0-3")
@@ -545,13 +590,20 @@ def main():
     args = parser.parse_args()
     try:
         if args.output.exists() and not args.overwrite:
-            raise ValueError(f"Output already exists: {args.output}; choose another name or use --overwrite.")
+            raise ValueError(
+                f"Output already exists: {args.output}; choose another name or use --overwrite."
+            )
         if args.selected_from:
             if (args.cares_methods is not None or args.cares_levels is not None
                     or args.med_root or args.cares_revision is not None or args.review):
-                raise ValueError("--selected-from exports an existing review file; do not combine it with source/filter options.")
+                raise ValueError(
+                    "--selected-from exports an existing review file; "
+                    "do not combine it with source/filter options."
+                )
             if args.output.resolve() == args.selected_from.resolve():
-                raise ValueError("Keep the reviewed candidate file separate from the selected export.")
+                raise ValueError(
+                    "Keep the reviewed candidate file separate from the selected export."
+                )
             document = select_reviewed(args.selected_from)
         else:
             document = build({"MedSafetyBench": args.med_root}, args.cares_methods,

@@ -133,9 +133,12 @@ Local validation on November 19, 2026:
   `ace493e7888f37e6c49205032a422feaf4e612e0` both loaded all 16 pairs with exact
   training-field matches. The MLX check exercised its reader only, not training.
 - Existing HealthBench freeze: all eight recorded output checksums passed.
-- Repository-wide Ruff still reports 28 inherited findings, all in the unchanged
-  `scripts/build_safety_json.py`. This task does not fix those unrelated findings;
-  the existing CI lint step will remain blocked until they are resolved.
+- A follow-up cleanup resolves the 28 inherited Ruff findings in
+  `scripts/build_safety_json.py`; repository-wide lint now passes locally. It
+  sorts imports, uses the project's Python 3.11+ UTC alias, wraps long lines, and
+  makes the existing non-strict `zip` behavior explicit. An offline before/after
+  fixture produced identical build, review export, selection, and JSON bytes.
+  The source datasets and preference files are unchanged by this cleanup.
 
 All selected prompts are harmful MedSafetyBench cases, many are paraphrases, and
 the reference answers are repetitive refusals. Synthetic compliant answers may
