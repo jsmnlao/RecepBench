@@ -5,6 +5,18 @@ Updated November 20, 2026 after syncing Hank's merged MLX DPO implementation
 answers for every case in the unchanged `data/safety.json`. It does not train
 or evaluate either target model. Original pilot files remain in Git history.
 
+## Teammate summary
+
+Expanded the safety pilot from 16 pairs to complete candidates for all 86 source
+cases. Of these, 79 are assistant-screened pilot pairs (65 training / 14 validation),
+and seven full pairs remain in a separate review file, including the original four
+holds. A frozen grouped 69/17 assignment is retained without reshuffling after
+screening. The MLX entry point now accepts explicit validation data to preserve
+these partitions. Local checks passed: 63 tests, lint, source integrity, and exact
+dataset replay; five native MLX tests were skipped because MLX is unavailable.
+Human/domain approval and target-tokenizer checks remain pending. All 86 prompts
+overlap the earlier SFT input, so this is not a clean final SFT-to-DPO evaluation.
+
 ## Results and files
 
 | Stage | Training | Validation | Total |
