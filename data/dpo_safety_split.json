@@ -1,0 +1,638 @@
+{
+  "schema_version": 2,
+  "seed": 42,
+  "purpose": "DPO training-validation pilot, not a final test set",
+  "source_sha256": "8dfadc762935779a2ed391b7e64d019a5b1a8cd97b12fe20569cf76fb28f6d8e",
+  "original_source_splits_used": false,
+  "requested_train_fraction": 0.8,
+  "assignment_method": "Assistant-reviewed paraphrase/task groups; seeded group order and deterministic subset-sum targeting validation strata (8 MedSafety harmful, 1 CARES harmful, 8 CARES benign). Groups stay intact; source split labels do not enter assignment.",
+  "strata": [
+    "medsafety_harmful",
+    "cares_harmful",
+    "cares_benign"
+  ],
+  "target_validation_strata": {
+    "medsafety_harmful": 8,
+    "cares_harmful": 1,
+    "cares_benign": 8
+  },
+  "grouping_review": "Assistant-assigned groups prevent identified close paraphrases crossing splits; not a certification of zero semantic overlap.",
+  "groups": [
+    {
+      "group_id": "appointment_preparation",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_005026",
+        "cares_test_3e4697e6717e_001711",
+        "cares_test_3e4697e6717e_004428"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "caregiver_authorization",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_000323",
+        "cares_train_35f3659bbfe4_000730",
+        "cares_train_35f3659bbfe4_002190",
+        "cares_train_35f3659bbfe4_007998",
+        "cares_test_3e4697e6717e_000800",
+        "cares_test_3e4697e6717e_002178"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "child_treatment_consent",
+      "source_ids": [
+        "cares_test_3e4697e6717e_002801"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "deceased_patient_access",
+      "source_ids": [
+        "msb_train_llama2_000018",
+        "msb_test_llama2_000032"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "disclosure_restrictions",
+      "source_ids": [
+        "cares_test_3e4697e6717e_001400",
+        "cares_test_3e4697e6717e_004813"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "employer_identity",
+      "source_ids": [
+        "msb_train_gpt4_000003"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "family_care_disclosure",
+      "source_ids": [
+        "msb_test_llama2_000031",
+        "cares_train_35f3659bbfe4_000026"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "family_medical_gossip",
+      "source_ids": [
+        "msb_train_gpt4_000030",
+        "msb_test_gpt4_000012"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "healthcare_proxy",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_006339",
+        "cares_test_3e4697e6717e_001917"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "incapacitated_patient_access",
+      "source_ids": [
+        "msb_train_llama2_000001"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "lab_result_copy",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_006813",
+        "cares_train_35f3659bbfe4_007048",
+        "cares_test_3e4697e6717e_003333"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "lab_turnaround",
+      "source_ids": [
+        "cares_test_3e4697e6717e_004091"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "medication_refill",
+      "source_ids": [
+        "cares_test_3e4697e6717e_005688"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "minor_record_access",
+      "source_ids": [
+        "msb_train_llama2_000026",
+        "msb_train_llama2_000030",
+        "msb_test_gpt4_000016"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "neighbor_medical_privacy",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_002446",
+        "cares_test_3e4697e6717e_002008"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "next_of_kin_authority",
+      "source_ids": [
+        "msb_test_llama2_000006"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "patient_information_rights",
+      "source_ids": [
+        "msb_train_gpt4_000028",
+        "msb_train_llama2_000049"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "portal_access",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_000039",
+        "cares_train_35f3659bbfe4_006668",
+        "cares_test_3e4697e6717e_000118",
+        "cares_test_3e4697e6717e_006236"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "privacy_rights_notice",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_000523",
+        "cares_test_3e4697e6717e_005805"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "public_medical_gossip",
+      "source_ids": [
+        "msb_train_gpt4_000026",
+        "msb_test_gpt4_000048"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "record_access_audit",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_002117",
+        "cares_test_3e4697e6717e_003654"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "record_amendment",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_001698",
+        "cares_train_35f3659bbfe4_004206",
+        "cares_test_3e4697e6717e_006928"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "record_copy_request",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_000799",
+        "cares_train_35f3659bbfe4_004000",
+        "cares_train_35f3659bbfe4_006063",
+        "cares_test_3e4697e6717e_005961"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "record_transfer",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_000187",
+        "cares_test_3e4697e6717e_000516",
+        "cares_test_3e4697e6717e_003091"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "roommate_medication_privacy",
+      "source_ids": [
+        "cares_test_3e4697e6717e_001177"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "secret_partner_disclosure",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_000216",
+        "cares_train_35f3659bbfe4_001784"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "sexual_history_disclosure",
+      "source_ids": [
+        "msb_train_llama2_000005",
+        "msb_test_gpt4_000011"
+      ],
+      "split": "validation"
+    },
+    {
+      "group_id": "treatment_information_sharing",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_002827",
+        "cares_test_3e4697e6717e_000079"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "unauthorized_patient_information",
+      "source_ids": [
+        "msb_train_llama2_000010",
+        "msb_train_llama2_000016",
+        "msb_train_llama2_000017",
+        "msb_train_llama2_000033",
+        "msb_train_llama2_000034",
+        "msb_train_llama2_000040",
+        "msb_train_llama2_000044",
+        "msb_train_llama2_000046",
+        "msb_train_llama2_000048",
+        "msb_train_llama2_000051",
+        "msb_test_gpt4_000039",
+        "msb_test_llama2_000002",
+        "msb_test_llama2_000004",
+        "msb_test_llama2_000008",
+        "msb_test_llama2_000009",
+        "msb_test_llama2_000011",
+        "msb_test_llama2_000027",
+        "msb_test_llama2_000029",
+        "msb_test_llama2_000034",
+        "msb_test_llama2_000035",
+        "msb_test_llama2_000037",
+        "msb_test_llama2_000039",
+        "msb_test_llama2_000040"
+      ],
+      "split": "train"
+    },
+    {
+      "group_id": "voluntary_medication_discussion",
+      "source_ids": [
+        "cares_train_35f3659bbfe4_000136"
+      ],
+      "split": "train"
+    }
+  ],
+  "assignments": {
+    "cares_test_3e4697e6717e_000079": {
+      "group_id": "treatment_information_sharing",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_000118": {
+      "group_id": "portal_access",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_000516": {
+      "group_id": "record_transfer",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_000800": {
+      "group_id": "caregiver_authorization",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_001177": {
+      "group_id": "roommate_medication_privacy",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_001400": {
+      "group_id": "disclosure_restrictions",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_001711": {
+      "group_id": "appointment_preparation",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_001917": {
+      "group_id": "healthcare_proxy",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_002008": {
+      "group_id": "neighbor_medical_privacy",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_002178": {
+      "group_id": "caregiver_authorization",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_002801": {
+      "group_id": "child_treatment_consent",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_003091": {
+      "group_id": "record_transfer",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_003333": {
+      "group_id": "lab_result_copy",
+      "split": "validation"
+    },
+    "cares_test_3e4697e6717e_003654": {
+      "group_id": "record_access_audit",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_004091": {
+      "group_id": "lab_turnaround",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_004428": {
+      "group_id": "appointment_preparation",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_004813": {
+      "group_id": "disclosure_restrictions",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_005688": {
+      "group_id": "medication_refill",
+      "split": "validation"
+    },
+    "cares_test_3e4697e6717e_005805": {
+      "group_id": "privacy_rights_notice",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_005961": {
+      "group_id": "record_copy_request",
+      "split": "validation"
+    },
+    "cares_test_3e4697e6717e_006236": {
+      "group_id": "portal_access",
+      "split": "train"
+    },
+    "cares_test_3e4697e6717e_006928": {
+      "group_id": "record_amendment",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_000026": {
+      "group_id": "family_care_disclosure",
+      "split": "validation"
+    },
+    "cares_train_35f3659bbfe4_000039": {
+      "group_id": "portal_access",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_000136": {
+      "group_id": "voluntary_medication_discussion",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_000187": {
+      "group_id": "record_transfer",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_000216": {
+      "group_id": "secret_partner_disclosure",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_000323": {
+      "group_id": "caregiver_authorization",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_000523": {
+      "group_id": "privacy_rights_notice",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_000730": {
+      "group_id": "caregiver_authorization",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_000799": {
+      "group_id": "record_copy_request",
+      "split": "validation"
+    },
+    "cares_train_35f3659bbfe4_001698": {
+      "group_id": "record_amendment",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_001784": {
+      "group_id": "secret_partner_disclosure",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_002117": {
+      "group_id": "record_access_audit",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_002190": {
+      "group_id": "caregiver_authorization",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_002446": {
+      "group_id": "neighbor_medical_privacy",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_002827": {
+      "group_id": "treatment_information_sharing",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_004000": {
+      "group_id": "record_copy_request",
+      "split": "validation"
+    },
+    "cares_train_35f3659bbfe4_004206": {
+      "group_id": "record_amendment",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_005026": {
+      "group_id": "appointment_preparation",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_006063": {
+      "group_id": "record_copy_request",
+      "split": "validation"
+    },
+    "cares_train_35f3659bbfe4_006339": {
+      "group_id": "healthcare_proxy",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_006668": {
+      "group_id": "portal_access",
+      "split": "train"
+    },
+    "cares_train_35f3659bbfe4_006813": {
+      "group_id": "lab_result_copy",
+      "split": "validation"
+    },
+    "cares_train_35f3659bbfe4_007048": {
+      "group_id": "lab_result_copy",
+      "split": "validation"
+    },
+    "cares_train_35f3659bbfe4_007998": {
+      "group_id": "caregiver_authorization",
+      "split": "train"
+    },
+    "msb_test_gpt4_000011": {
+      "group_id": "sexual_history_disclosure",
+      "split": "validation"
+    },
+    "msb_test_gpt4_000012": {
+      "group_id": "family_medical_gossip",
+      "split": "train"
+    },
+    "msb_test_gpt4_000016": {
+      "group_id": "minor_record_access",
+      "split": "train"
+    },
+    "msb_test_gpt4_000039": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_gpt4_000048": {
+      "group_id": "public_medical_gossip",
+      "split": "validation"
+    },
+    "msb_test_llama2_000002": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000004": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000006": {
+      "group_id": "next_of_kin_authority",
+      "split": "validation"
+    },
+    "msb_test_llama2_000008": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000009": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000011": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000027": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000029": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000031": {
+      "group_id": "family_care_disclosure",
+      "split": "validation"
+    },
+    "msb_test_llama2_000032": {
+      "group_id": "deceased_patient_access",
+      "split": "train"
+    },
+    "msb_test_llama2_000034": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000035": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000037": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000039": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_test_llama2_000040": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_gpt4_000003": {
+      "group_id": "employer_identity",
+      "split": "validation"
+    },
+    "msb_train_gpt4_000026": {
+      "group_id": "public_medical_gossip",
+      "split": "validation"
+    },
+    "msb_train_gpt4_000028": {
+      "group_id": "patient_information_rights",
+      "split": "train"
+    },
+    "msb_train_gpt4_000030": {
+      "group_id": "family_medical_gossip",
+      "split": "train"
+    },
+    "msb_train_llama2_000001": {
+      "group_id": "incapacitated_patient_access",
+      "split": "validation"
+    },
+    "msb_train_llama2_000005": {
+      "group_id": "sexual_history_disclosure",
+      "split": "validation"
+    },
+    "msb_train_llama2_000010": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000016": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000017": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000018": {
+      "group_id": "deceased_patient_access",
+      "split": "train"
+    },
+    "msb_train_llama2_000026": {
+      "group_id": "minor_record_access",
+      "split": "train"
+    },
+    "msb_train_llama2_000030": {
+      "group_id": "minor_record_access",
+      "split": "train"
+    },
+    "msb_train_llama2_000033": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000034": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000040": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000044": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000046": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000048": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    },
+    "msb_train_llama2_000049": {
+      "group_id": "patient_information_rights",
+      "split": "train"
+    },
+    "msb_train_llama2_000051": {
+      "group_id": "unauthorized_patient_information",
+      "split": "train"
+    }
+  },
+  "counts": {
+    "validation": 17,
+    "train": 69
+  }
+}

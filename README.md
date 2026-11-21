@@ -65,6 +65,21 @@ each epoch shuffles the training pairs without replacement, visiting all four on
 Do not use fold 0 for this
 validation split: its training half is fold 1's evaluation half.
 
+To use already assigned partitions, pass `--validation-data`; the script checks
+that the prompt sets are disjoint and preserves both files without another split:
+
+```bash
+python dpo/DPO.py --data data/dpo_safety_train.jsonl \
+  --validation-data data/dpo_safety_validation.jsonl --out ckpt/dpo-safety-pilot
+```
+
+These safety exports contain 65 training / 14 validation pilot pairs after review
+holds are excluded from the original grouped 69/17 assignment. All 86 source
+cases have candidate answers; seven unclear pairs remain in a separate review-only
+file. Content/domain approval is pending, and prior SFT exposure prevents treating
+this validation set as a clean final SFT-to-DPO evaluation. See the
+[safety handoff](docs/safety_dpo_smoke_test.md).
+
 Input is conversational JSONL with `prompt`, `chosen`, and `rejected` message
 lists. The full multi-turn prompt is preserved, with one assistant reply on each
 side. Metadata is ignored, duplicate pairs are removed, and reversed labels are
@@ -75,6 +90,7 @@ either complete conversation exceeds the token limit; answers are never truncate
 | Flag | Default |
 |---|---|
 | `--data` | `data/dpo_health_curated_v2/fold1/dpo_health_qwen3.5-9b.jsonl` |
+| `--validation-data` | Optional disjoint JSONL; preserves an explicit partition |
 | `--model` | `Qwen/Qwen3.5-9B`; original weights or a matching 4-bit MLX directory |
 | `--out` | `ckpt/dpo-qwen3.5-9b-fold1` |
 | `--epochs` | `1` full pass; iterations = epochs × retained training pairs |
@@ -142,6 +158,11 @@ frozen base/reference weights, accumulation, metrics, and adapter reload. They c
 both original and prequantized bases and require no model downloads. Linux skips
 native MLX training. These tests do not establish that the full 9B run fits in memory.
 The included `data/example_preferences.jsonl` remains synthetic smoke data.
+
+The safety update's [native verification record](docs/safety_dpo_native_verification.json)
+reports all 68 tests passing on Apple Silicon, including the five native tiny-model
+tests. See the [handoff](docs/safety_dpo_smoke_test.md#local-verification-on-november-20-2026)
+for the environment, command, resource measurements, and limits of that result.
 
 ## Local backup
 

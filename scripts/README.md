@@ -153,3 +153,28 @@ Inputs default to `dpo-health-results/artifacts/dpo-health-handoff`. Outputs def
 to `data/dpo_health_curated_v2/` and refuse overwriting. The completion review is
 `data/dpo_health_completion_review_v2.json`. Completion screening is separate from
 clinical/factual approval; the small dataset remains a pipeline pilot.
+
+## Safety JSON-to-JSONL split exports
+
+All 86 safety cases now have complete candidates: 79 assistant-screened pilot
+pairs and seven full pairs held for review. The canonical accepted JSON contains
+both partitions; the held pairs are in a separate review-only file. The frozen
+69/17 assignment becomes 65 training / 14 validation exports after screening,
+without reshuffling. Original source train/test labels are provenance only.
+
+```bash
+.venv/bin/python scripts/export_safety_prefs.py
+.venv/bin/python scripts/export_safety_prefs.py --output-dir artifacts/dpo-safety-v2
+# Or a single partition; --output without --split is intentionally rejected.
+.venv/bin/python scripts/export_safety_prefs.py --split validation \
+  --output artifacts/dpo-safety-v2-validation.jsonl
+```
+
+The exporter checks source/output hashes, all-case coverage, verbatim references
+or explicit synthetic origins, grouped membership, exact split JSONL contents,
+and review-hold isolation. It refuses overwrites and requires no models or new
+dependencies. Use the committed `data/dpo_safety_train.jsonl` with
+`--validation-data data/dpo_safety_validation.jsonl` in the merged DPO pipeline.
+Human/domain approval and target-tokenizer checks remain pending. See
+[the handoff](../docs/safety_dpo_smoke_test.md) for seven held cases, SFT overlap,
+final-evaluation exclusions, provenance, and limitations.
