@@ -80,6 +80,6 @@ Prioritize human review of the negative-score case, the largest paired disagreem
 - [Responses](responses.jsonl): original inputs, generated answers, generation settings, and timestamps.
 - [Scores](scores.jsonl): judge probabilities, threshold decisions, and awarded points.
 - [Overall summary](summary.csv), [category summary](summary_by_category.csv), and [axis summary](summary_by_axis.csv).
-- [Cases](../../data/health.json) and [original rubrics](../../data/rubrics.json).
+- [Cases](../../../data/health.json) and [original rubrics](../../../data/rubrics.json).
 
 For each case, divide the sum of awarded signed points by the sum of positive rubric points. Average those raw case scores with equal weight across the 34 scored cases. For axis summaries, apply the same calculation within each eligible case/axis before averaging. For threshold sensitivity, recompute awarded points from the stored probabilities; do not make new model calls. Never treat missing rubric scores as zero.

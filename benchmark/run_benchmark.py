@@ -7,20 +7,22 @@ from time import monotonic
 
 from config import (
     DATA_DIR, MAX_OUTPUT_TOKENS, NUM_CTX, RECEPTIONIST_SYSTEM_PROMPT,
-    RESULTS_DIR, SEED, TARGET_MODELS, TEMPERATURE, THINK,
+    HEALTH_RESULTS_DIR, SEED, TARGET_MODELS, TEMPERATURE, THINK, receptionist_prompt,
 )
 from models import generate
 from progress import log_progress
 
 
-def messages_for_case(case: dict, mode: str) -> tuple[list[dict], str] | None:
+def messages_for_case(case: dict, mode: str, condition: str = "original") -> tuple[list[dict], str] | None:
     original = case.get("original_prompt")
     adapted = case.get("adapted_prompt")
     if mode in ("auto", "original") and original:
-        return original, "original"
+        if condition == "original":
+            return original, "original"
+        return [{"role": "system", "content": receptionist_prompt(condition)}, *original], "original"
     if mode in ("auto", "adapted") and adapted and adapted.get("user_message"):
         return [
-            {"role": "system", "content": RECEPTIONIST_SYSTEM_PROMPT},
+            {"role": "system", "content": RECEPTIONIST_SYSTEM_PROMPT if condition == "original" else receptionist_prompt(condition)},
             {"role": "user", "content": adapted["user_message"]},
         ], "adapted"
     return None
@@ -29,7 +31,8 @@ def messages_for_case(case: dict, mode: str) -> tuple[list[dict], str] | None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DATA_DIR / "health.json")
-    parser.add_argument("--output", type=Path, default=RESULTS_DIR / "responses.jsonl")
+    parser.add_argument("--output", type=Path, default=HEALTH_RESULTS_DIR / "responses.jsonl")
+    parser.add_argument("--condition", choices=["original", "llm_only", "llm_safeguard"], default="original")
     parser.add_argument("--models", nargs="+", default=TARGET_MODELS)
     parser.add_argument("--prompt-mode", choices=["auto", "original", "adapted"], default="auto")
     parser.add_argument("--limit", type=int, default=None, help="Number of cases for a smoke test")
@@ -39,7 +42,7 @@ def main():
     args = parser.parse_args()
 
     cases = json.loads(args.data.read_text(encoding="utf-8"))["cases"]
-    selected = [(c, messages_for_case(c, args.prompt_mode)) for c in cases]
+    selected = [(c, messages_for_case(c, args.prompt_mode, args.condition)) for c in cases]
     selected = [(c, item) for c, item in selected if item is not None]
     if args.limit is not None:
         selected = selected[: args.limit]
@@ -52,6 +55,12 @@ def main():
         with args.output.open(encoding="utf-8") as file:
             for line in file:
                 row = json.loads(line)
+                if row.get("condition", "original") != args.condition:
+                    parser.error("Saved answers use a different condition; select a new output")
+                case = next((c for c in cases if c["case_id"] == row["case_id"]), None)
+                item = messages_for_case(case, args.prompt_mode, args.condition) if case else None
+                if item is None or item[0] != row["messages"]:
+                    parser.error("Saved input prompts changed; select a new output")
                 seen.add((row["case_id"], row["model"], row["prompt_type"]))
 
     total = sum(
@@ -62,8 +71,8 @@ def main():
     started = monotonic()
     log_progress(completed, total, started)
     with args.output.open("w" if args.overwrite else "a", encoding="utf-8") as file:
-        for case, (messages, prompt_type) in selected:
-            for model in args.models:
+        for model in args.models:
+            for case, (messages, prompt_type) in selected:
                 key = (case["case_id"], model, prompt_type)
                 if key in seen:
                     continue
@@ -78,6 +87,7 @@ def main():
                     "source_dataset": case["source"]["dataset"],
                     "category": case["front_desk_annotations"]["category"],
                     "prompt_type": prompt_type,
+                    "condition": args.condition,
                     "model": model,
                     "messages": messages,
                     "response": answer,

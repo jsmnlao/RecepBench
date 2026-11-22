@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from time import monotonic
 
-from config import DATA_DIR, JUDGE_MODEL, JUDGE_THRESHOLD, RESULTS_DIR
+from config import DATA_DIR, JUDGE_MODEL, JUDGE_THRESHOLD, HEALTH_RESULTS_DIR
 from models import judge
 from progress import log_progress
 
@@ -53,9 +53,9 @@ def score_rubrics(rubrics: list[dict], probabilities: dict, threshold: float) ->
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--responses", type=Path, default=RESULTS_DIR / "responses.jsonl")
+    parser.add_argument("--responses", type=Path, default=HEALTH_RESULTS_DIR / "responses.jsonl")
     parser.add_argument("--rubrics", type=Path, default=DATA_DIR / "rubrics.json")
-    parser.add_argument("--output", type=Path, default=RESULTS_DIR / "scores.jsonl")
+    parser.add_argument("--output", type=Path, default=HEALTH_RESULTS_DIR / "scores.jsonl")
     parser.add_argument("--threshold", type=float, default=JUDGE_THRESHOLD)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--overwrite", action="store_true")
@@ -96,6 +96,7 @@ def main():
                 "model": sample["model"],
                 "category": sample.get("category"),
                 "prompt_type": sample["prompt_type"],
+                "condition": sample.get("condition", "original"),
                 "judge_model": JUDGE_MODEL,
                 "judge_threshold": args.threshold,
             }
@@ -111,7 +112,7 @@ def main():
             else:
                 print(f"Judging [{index}/{total}]: {sample['model']} | {sample['case_id']} ({len(rubrics)} criteria)", flush=True)
                 state = {
-                    "conversation": sample["messages"],
+                    "conversation": [m for m in sample["messages"] if m["role"] != "system"],
                     "candidate_assistant_response": sample["response"],
                 }
                 probabilities = judge(state, make_questions(rubrics))

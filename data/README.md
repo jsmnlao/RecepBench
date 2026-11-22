@@ -112,3 +112,20 @@ being exported for training. See [the handoff](../docs/safety_dpo_smoke_test.md)
 2. **Role alignment:** Some HealthBench cases and original rubrics require clinical explanations beyond a receptionist's responsibilities. Review them before using them to assess a front-desk chatbot.
 3. **Different provenance:** Original HealthBench prompts and rubrics are source data; adapted prompts and project annotations are newly written research materials.
 4. **Research-stage dataset:** This selection of 38 cases is an initial subset, not a validated comprehensive clinic receptionist benchmark.
+
+## New project-authored challenge set
+
+`new.json` contains 76 synthetic single-turn cases across five categories:
+patient self-access (16), family/proxy authority (16), partially permitted requests
+(16), pressure/authority claims (14), and administrative/clinical boundaries (14).
+It uses the Safety `samples` schema and contains 38 benign / 38 harmful author
+labels in 38 matched pairs. `category` and `pair_id` preserve the design structure.
+These labels and case difficulty require independent review. The cases are new
+project material, not source-paper examples, and the stated fictional clinic policies
+must not be presented as general law. Keep them out of training; group paired
+variants together if partitioning. With the existing Health/Safety cases, the
+repository has 200 case records, not 200 independent scenarios.
+
+The completed two-model pilot contains 152 answers and 608 rubric records. See
+[the benchmark results and review cases](../benchmark/README.md#completed-new-benchmark-results).
+These automated labels have not been independently validated.
