@@ -33,8 +33,12 @@ need a running [Ollama](https://ollama.com) server (`ollama serve` or
 ## Benchmark
 
 See [benchmark/README.md](benchmark/README.md) for setup, the run/evaluate/summarize
-steps, and [benchmark/results/analysis.md](benchmark/results/analysis.md) for the pilot
+steps, and [benchmark/results/health/analysis.md](benchmark/results/health/analysis.md) for the pilot
 results on the stock target models.
+
+The [New challenge set](data/new.json) adds 76 single-turn cases across five
+front-desk decision categories. See the [benchmark README](benchmark/README.md#new-single-turn-challenge-set)
+for its completed receptionist baseline, concrete failure examples, and judge limitations.
 
 ## SFT
 

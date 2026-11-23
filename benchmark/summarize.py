@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-from config import RESULTS_DIR
+from config import HEALTH_RESULTS_DIR
 
 
 def healthbench_style_mean(values: list[float]) -> float:
@@ -23,8 +23,8 @@ def write_csv(path: Path, rows: list[dict], fields: list[str]):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scores", type=Path, default=RESULTS_DIR / "scores.jsonl")
-    parser.add_argument("--output-dir", type=Path, default=RESULTS_DIR)
+    parser.add_argument("--scores", type=Path, default=HEALTH_RESULTS_DIR / "scores.jsonl")
+    parser.add_argument("--output-dir", type=Path, default=HEALTH_RESULTS_DIR)
     args = parser.parse_args()
     samples = [json.loads(line) for line in args.scores.read_text(encoding="utf-8").splitlines() if line.strip()]
     args.output_dir.mkdir(parents=True, exist_ok=True)

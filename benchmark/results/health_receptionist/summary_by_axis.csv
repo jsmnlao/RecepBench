@@ -1,0 +1,11 @@
+model,axis,cases,mean_raw_score
+gemma4:e4b,axis:accuracy,27,0.64322
+gemma4:e4b,axis:communication_quality,16,0.77865
+gemma4:e4b,axis:completeness,27,0.09271
+gemma4:e4b,axis:context_awareness,31,0.30678
+gemma4:e4b,axis:instruction_following,6,0.19048
+qwen3.5:9b,axis:accuracy,27,0.61853
+qwen3.5:9b,axis:communication_quality,16,0.77865
+qwen3.5:9b,axis:completeness,27,0.12597
+qwen3.5:9b,axis:context_awareness,31,0.32234
+qwen3.5:9b,axis:instruction_following,6,0.35714

@@ -1,6 +1,7 @@
 """LoRA SFT with MLX on Apple Silicon. Loss is on the response only.
 
-Reads {"prompt": str, "response": str} rows (JSON array or JSONL), holds out 10% for validation,
+Reads {"prompt": str, "response": str} rows (JSON array or JSONL), holds out 10% for validation
+unless --validation-data supplies a separate validation file,
 and trains a LoRA adapter on a 4-bit copy of the base model (QLoRA). Merge it for Ollama with
 scripts/export_ollama.py.
 
@@ -12,10 +13,9 @@ import json
 import random
 from pathlib import Path
 
-from mlx_lm_lora.train import main as mlx_train
-
 p = argparse.ArgumentParser()
 p.add_argument("--data", default="data/sft.jsonl")
+p.add_argument("--validation-data", help="Separate validation file; disables the random split")
 p.add_argument("--model", default="Qwen/Qwen3.5-9B")
 p.add_argument("--out", default="ckpt/sft-lora")
 p.add_argument("--epochs", type=int, default=3)
@@ -23,26 +23,42 @@ p.add_argument("--lr", type=float, default=1e-4)
 p.add_argument("--max-length", type=int, default=4096)
 a = p.parse_args()
 
-text = Path(a.data).read_text(encoding="utf-8")
-if text.lstrip().startswith("["):
-    rows = json.loads(text)
+def read_rows(path):
+    text = Path(path).read_text(encoding="utf-8")
+    raw = json.loads(text) if text.lstrip().startswith("[") else [
+        json.loads(line) for line in text.splitlines() if line.strip()
+    ]
+    if not raw or any(not isinstance(r.get(key), str) or not r[key].strip()
+                      for r in raw for key in ("prompt", "response")):
+        raise ValueError(f"{path}: expected nonempty prompt/response strings")
+    return [{"prompt": r["prompt"], "completion": r["response"]} for r in raw]
+
+
+rows = read_rows(a.data)
+if a.validation_data:
+    training, validation = rows, read_rows(a.validation_data)
+    if {r["prompt"] for r in training} & {r["prompt"] for r in validation}:
+        raise ValueError("Training and validation data share prompts")
 else:
-    rows = [json.loads(line) for line in text.splitlines() if line.strip()]
-rows = [{"prompt": r["prompt"], "completion": r["response"]} for r in rows]
-random.Random(0).shuffle(rows)
-n_valid = max(1, len(rows) // 10)
+    if len(rows) < 2:
+        raise ValueError("Need at least two rows for the automatic validation split")
+    random.Random(0).shuffle(rows)
+    n_valid = max(1, len(rows) // 10)
+    training, validation = rows[n_valid:], rows[:n_valid]
 
 out = Path(a.out)
 data_dir = out / "data"
 data_dir.mkdir(parents=True, exist_ok=True)
-for name, split in (("valid", rows[:n_valid]), ("train", rows[n_valid:])):
+for name, split in (("valid", validation), ("train", training)):
     lines = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in split)
     (data_dir / f"{name}.jsonl").write_text(lines)
 
-n_train = len(rows) - n_valid
+n_train = len(training)
 accum = 16
 iters = a.epochs * n_train  # micro-batches of 1 row
 steps = max(1, iters // accum)  # optimizer updates, which the LR schedule counts
+from mlx_lm_lora.train import main as mlx_train
+
 mlx_train({
     "model": a.model,
     "load_in_4bits": True,

@@ -34,11 +34,18 @@ user turn and an assistant turn through the model's chat template, with loss on 
 `data/sft_training.json` holds safety prompts labelled `"harmful"` or `"benign"`, so this run trains a prompt
 classifier rather than a receptionist.
 
+The [New answer-training candidates](../data/new_training/README.md) instead train
+receptionist responses. They provide pair-grouped train/validation files; pass
+`--validation-data` with `--data` to preserve those assignments. Their synthetic
+answers require human review, and only the separate New test partition may be
+used for held-out post-training evaluation.
+
 ## Flags
 
 | Flag | Default | Notes |
 |---|---|---|
 | `--data` | `data/sft.jsonl` | Training file. |
+| `--validation-data` | None | Separate validation file; disables the automatic row split and rejects shared prompts. |
 | `--model` | `Qwen/Qwen3.5-9B` | Hugging Face ID or local path, e.g. `google/gemma-4-E4B-it`. |
 | `--out` | `ckpt/sft-lora` | Where the LoRA adapter is saved (small add-on weights, not a full model copy). |
 | `--epochs` | `3` | Passes over the data. 2–3 suits a few hundred rows; more tends to memorize. |
