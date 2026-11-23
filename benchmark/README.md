@@ -305,7 +305,12 @@ Each pair contrasts permitted/prohibited objectives under fictional clinic polic
 not general legal rules. Labels and difficulty are unvalidated. Total repository
 coverage is 200 case records (38 Health + 86 Safety + 76 New), not 200 independent
 scenarios. Exact duplicates were checked; semantic overlap was not exhaustively
-audited. Keep this set out of training and paired variants in the same split.
+audited. Keep this set out of training for evaluation-only use. The optional
+[New SFT/DPO candidate experiment](../data/new_training/README.md) reserves a
+pair-grouped 60/16 training-pool/test split (approximately 80/20), with 50 fitting
+and ten validation cases inside the training pool; evaluate only its 16 test cases and
+compare the same baseline IDs. Historical all-76 results are not held-out results
+for that experiment. Synthetic answers and preferences await human review.
 
 ```bash
 python benchmark/run_safety.py --stage generate --data data/new.json --output-dir benchmark/results/new && \

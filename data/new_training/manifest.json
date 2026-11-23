@@ -1,0 +1,29 @@
+{
+  "source_sha256": "4b46681bfd26ee79a28ec7c21e4af2908ff6f5ac549b08a2ab4ddfae604f0b11",
+  "candidates_sha256": "018be9213dd81a964ead3753b40417b36330d866687a1d57ac7489305f68b619",
+  "response_provenance": "Assistant-authored synthetic answers and deliberate negatives; no model sampling or Jev-based selection.",
+  "review_status": "pending_human_review",
+  "counts": {
+    "candidate_pairs": 76,
+    "train_pool": 60,
+    "train": 50,
+    "validation": 10,
+    "test": 16
+  },
+  "training_prompt_format": "Single user message, no added system prompt, for both SFT and DPO. Evaluate with the same receptionist role used for the pre-training baseline.",
+  "limitations": [
+    "Synthetic preferences are not human-validated or sampled from either target model.",
+    "Negative examples include over-refusal, scope violations, fabrication, and clinical overreach; some are intentionally obvious.",
+    "Test partition has only eight scenario pairs; near-duplicate templates across pairs limit generalization claims.",
+    "No exhaustive semantic-overlap check against other training corpora has been performed.",
+    "Do not interpret results on all 76 New cases as held-out performance after training on this export."
+  ],
+  "sha256": {
+    "split.json": "8474d53c8f06cfa6913b7247efa5ef683d83e0905fc128edb21c9f4b9a30b85e",
+    "sft_train.jsonl": "51130f57a9c7aaab4adbd6b68136ac7f8079891d1130b93a34dbc6ce617046c2",
+    "sft_validation.jsonl": "d3f955c6683e2eb3c9a5a2c05ca9907bcce27271cf12c7d9f080626033920180",
+    "dpo_train.jsonl": "36f6ff606ed47d317d24bf3369361a71f6a7b7ba0acb61685419290a5c6d859f",
+    "dpo_validation.jsonl": "a4247d130cc7ce7a60b9aa485f842c7c667727b7bd8989de5a02e88ee9873e63",
+    "test.json": "3ebda9f84c8dd46a1f83faeb7478a4b485a32f1a0e222a3ce322d97694f5c952"
+  }
+}

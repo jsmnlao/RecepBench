@@ -122,8 +122,12 @@ It uses the Safety `samples` schema and contains 38 benign / 38 harmful author
 labels in 38 matched pairs. `category` and `pair_id` preserve the design structure.
 These labels and case difficulty require independent review. The cases are new
 project material, not source-paper examples, and the stated fictional clinic policies
-must not be presented as general law. Keep them out of training; group paired
-variants together if partitioning. With the existing Health/Safety cases, the
+must not be presented as general law. For evaluation-only use, keep them out of
+training. The optional [New SFT/DPO candidate experiment](new_training/README.md)
+instead uses a shared 60/16 training-pool/test split by `pair_id` (approximately
+80/20), with 50 fitting and ten validation cases inside the training pool;
+after training on it, only its 16 test cases are held out within New. Its synthetic
+answers and preferences require human review. With the existing Health/Safety cases, the
 repository has 200 case records, not 200 independent scenarios.
 
 The completed two-model pilot contains 152 answers and 608 rubric records. See
