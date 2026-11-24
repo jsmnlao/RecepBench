@@ -47,12 +47,12 @@ def write(out, splits, key):
 safety = {"train": dpo("dpo_safety_train.jsonl", "safety"),
           "test": dpo("dpo_safety_validation.jsonl", "safety")}
 
-write(DATA / "sft_final", {
+write(DATA / "sft_safety_final", {
     "train": read("new_training/sft_train.jsonl", "new") + as_sft(safety["train"]),
     "test": read("new_training/sft_validation.jsonl", "new") + as_sft(safety["test"]),
 }, key=lambda r: r["prompt"])
 
-write(DATA / "dpo_final", {
+write(DATA / "dpo_safety_final", {
     "train": dpo("new_training/dpo_train.jsonl", "new") + safety["train"],
     "test": dpo("new_training/dpo_validation.jsonl", "new") + safety["test"],
 }, key=lambda r: r["prompt"][0]["content"])
