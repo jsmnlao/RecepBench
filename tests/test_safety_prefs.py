@@ -35,8 +35,11 @@ def test_grouped_split_is_disjoint_and_holds_go_to_test():
         name: {g["group_id"] for g in bundle["split"]["groups"] if g["split"] == name}
         for name in ("train", "validation", "test")
     }
-    assert not (groups["train"] & groups["validation"] or groups["train"] & groups["test"]
-                or groups["validation"] & groups["test"])
+    assert not (
+        groups["train"] & groups["validation"]
+        or groups["train"] & groups["test"]
+        or groups["validation"] & groups["test"]
+    )
     assert {r["metadata"]["assigned_split"] for r in bundle["holds"]} == {"test"}
     exported = {r["metadata"]["source_id"] for r in bundle["train"] + bundle["validation"]}
     assert exported.isdisjoint(bundle["review"]["held_source_ids"])

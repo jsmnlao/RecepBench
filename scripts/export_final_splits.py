@@ -26,7 +26,8 @@ def dpo(path, dataset):
     rows = read(path, dataset)
     for r in rows:
         assert [m["role"] for m in r["prompt"]] == ["user"], r["metadata"]
-        assert [m["role"] for m in r["chosen"]] == [m["role"] for m in r["rejected"]] == ["assistant"]
+        roles = [m["role"] for m in r["chosen"]], [m["role"] for m in r["rejected"]]
+        assert roles == (["assistant"], ["assistant"]), r["metadata"]
         assert r["chosen"] != r["rejected"], r["metadata"]
     return rows
 

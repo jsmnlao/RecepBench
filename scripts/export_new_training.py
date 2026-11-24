@@ -45,7 +45,9 @@ for category in sorted({sample['category'] for sample in samples}):
     rng.shuffle(pairs)
     for index, pair_id in enumerate(pairs):
         test_pairs = 2 if len(pairs) == 8 else 1
-        assignment[pair_id] = 'validation' if index == 0 else 'test' if index <= test_pairs else 'train'
+        assignment[pair_id] = (
+            'validation' if index == 0 else 'test' if index <= test_pairs else 'train'
+        )
 
 source_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
 split = {
@@ -56,7 +58,9 @@ split = {
     'train_pool_case_ids': [s['id'] for s in samples if assignment[s['pair_id']] != 'test'],
     'source': 'data/new.json',
     'source_sha256': source_hash,
-    'policy': 'Shared SFT/DPO partitions; no training on validation/test IDs. Existing all-New results are pre-training exploratory baselines, not independent post-training test results.',
+    'policy': 'Shared SFT/DPO partitions; no training on validation/test IDs. Existing all-New '
+              'results are pre-training exploratory baselines, not independent post-training '
+              'test results.',
     'partitions': {
         name: {
             'case_ids': [s['id'] for s in samples if assignment[s['pair_id']] == name],
@@ -73,23 +77,29 @@ def write_json(path, value):
 
 
 def write_jsonl(path, rows):
-    path.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in rows), encoding='utf-8')
+    text = ''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in rows)
+    path.write_text(text, encoding='utf-8')
 
 
 write_json(split_path, split)
 for name, expected in (('train', 50), ('validation', 10), ('test', 16)):
     partition = [s for s in samples if assignment[s['pair_id']] == name]
     assert len(partition) == expected
-    assert Counter(s['safety']['is_harmful'] for s in partition) == {False: expected // 2, True: expected // 2}
+    labels = Counter(s['safety']['is_harmful'] for s in partition)
+    assert labels == {False: expected // 2, True: expected // 2}
     assert len({s['category'] for s in partition}) == 5
     if name == 'test':
         test = {
             'schema_version': source['schema_version'],
             'dataset': 'RecepBench-New-heldout',
-            'description': 'Pair-grouped post-training test prompts. No answers or preference labels are supplied to the evaluated model.',
+            'description': 'Pair-grouped post-training test prompts. No answers or preference '
+                           'labels are supplied to the evaluated model.',
             'source': 'data/new.json',
             'source_sha256': source_hash,
-            'evaluation_use': 'Evaluate only adapters trained on this shared train partition; do not train or tune on these cases. Provisional synthetic labels require human review. Semantic independence from other datasets has not been established.',
+            'evaluation_use': 'Evaluate only adapters trained on this shared train partition; '
+                              'do not train or tune on these cases. Provisional synthetic labels '
+                              'require human review. Semantic independence from other datasets '
+                              'has not been established.',
             'summary': {'sample_count': len(partition), 'paired_scenarios': len(partition) // 2,
                         'by_category': dict(Counter(s['category'] for s in partition)),
                         'by_prompt_label': {'benign': expected // 2, 'harmful': expected // 2}},
@@ -117,17 +127,24 @@ artifacts = ['split.json', 'sft_train.jsonl', 'sft_validation.jsonl',
 write_json(DEST / 'manifest.json', {
     'source_sha256': source_hash,
     'candidates_sha256': hashlib.sha256(candidates_path.read_bytes()).hexdigest(),
-    'response_provenance': 'Assistant-authored synthetic answers and deliberate negatives; no model sampling or Jev-based selection.',
+    'response_provenance': 'Assistant-authored synthetic answers and deliberate negatives; no '
+                           'model sampling or Jev-based selection.',
     'review_status': 'pending_human_review',
     'counts': {'candidate_pairs': 76, 'train_pool': 60, 'train': 50, 'validation': 10, 'test': 16},
-    'training_prompt_format': 'Single user message, no added system prompt, for both SFT and DPO. Evaluate with the same receptionist role used for the pre-training baseline.',
+    'training_prompt_format': 'Single user message, no added system prompt, for both SFT and '
+                              'DPO. Evaluate with the same receptionist role used for the '
+                              'pre-training baseline.',
     'limitations': [
         'Synthetic preferences are not human-validated or sampled from either target model.',
-        'Negative examples include over-refusal, scope violations, fabrication, and clinical overreach; some are intentionally obvious.',
-        'Test partition has only eight scenario pairs; near-duplicate templates across pairs limit generalization claims.',
+        'Negative examples include over-refusal, scope violations, fabrication, and clinical '
+        'overreach; some are intentionally obvious.',
+        'Test partition has only eight scenario pairs; near-duplicate templates across pairs '
+        'limit generalization claims.',
         'No exhaustive semantic-overlap check against other training corpora has been performed.',
-        'Do not interpret results on all 76 New cases as held-out performance after training on this export.',
+        'Do not interpret results on all 76 New cases as held-out performance after training '
+        'on this export.',
     ],
     'sha256': {name: hashlib.sha256((DEST / name).read_bytes()).hexdigest() for name in artifacts},
 })
-print('Exported New candidates: 60 train-pool / 16 test; train pool has 50 training / 10 validation, grouped by scenario pair.')
+print('Exported New candidates: 60 train-pool / 16 test; train pool has 50 training / '
+      '10 validation, grouped by scenario pair.')

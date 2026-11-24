@@ -77,8 +77,10 @@ def assign_splits(manifest, samples):
     test = forced | fill(start, never_trained - forced, manifest["target_test_strata"])
     zero = tuple(0 for _ in strata)
     validation = fill(zero, set(groups) - test, manifest["target_validation_strata"])
-    return {gid: "test" if gid in test else "validation" if gid in validation else "train"
-            for gid in groups}
+    return {
+        gid: "test" if gid in test else "validation" if gid in validation else "train"
+        for gid in groups
+    }
 
 
 def validate_row(row, sample, assignment, held, sft_train, sft_valid):
@@ -140,9 +142,13 @@ def validate_row(row, sample, assignment, held, sft_train, sft_valid):
         raise ValueError("Row differs from the frozen split/group assignment")
     review = metadata["review"]
     status = "pending_domain_review" if held else "assistant_screened_pilot_candidate"
-    usage = ("review_only" if held else
-             "held_out_test_reference" if assignment["split"] == "test" else
-             "training_validation_pilot")
+    usage = (
+        "review_only"
+        if held
+        else "held_out_test_reference"
+        if assignment["split"] == "test"
+        else "training_validation_pilot"
+    )
     if (
         review["status"] != status
         or metadata["usage"] != usage
@@ -266,11 +272,9 @@ def load_bundle(root=ROOT):
     if actual != review["counts"]:
         raise ValueError("Review counts differ from the actual datasets")
     test_ids = [r["id"] for r in samples if assignments[r["id"]]["split"] == "test"]
-    if (
-        review["evaluation"]["final_test_ids"] != test_ids
-        or review["evaluation"]["excluded_from_final_evaluation_ids"]
-        != [r["id"] for r in samples if r["id"] not in test_ids]
-    ):
+    if review["evaluation"]["final_test_ids"] != test_ids or review["evaluation"][
+        "excluded_from_final_evaluation_ids"
+    ] != [r["id"] for r in samples if r["id"] not in test_ids]:
         raise ValueError("Final-evaluation lists must match the test partition")
     bundle["review"] = review
     return bundle
