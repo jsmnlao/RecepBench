@@ -80,6 +80,15 @@ file. Content/domain approval is pending, and prior SFT exposure prevents treati
 this validation set as a clean final SFT-to-DPO evaluation. See the
 [safety handoff](docs/safety_dpo_smoke_test.md).
 
+An independent **synthetic Health pilot** follows the same grouped seed-42 approach
+over all 38 Health cases: 30/8 assignments become **28 training / 8 validation**
+pairs after two review holds. Use `data/dpo_health_train.jsonl` with
+`--validation-data data/dpo_health_validation.jsonl`. Both answers are Codex-authored,
+not model samples or JEV-scored responses. This experiment consumes both legacy
+Health folds, so its adapter cannot be evaluated as held out on those cases.
+The original curated folds and training default remain separate. See the
+[synthetic Health handoff](docs/health_synthetic_dpo.md) for provenance and commands.
+
 Input is conversational JSONL with `prompt`, `chosen`, and `rejected` message
 lists. The full multi-turn prompt is preserved, with one assistant reply on each
 side. Metadata is ignored, duplicate pairs are removed, and reversed labels are

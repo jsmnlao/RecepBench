@@ -48,12 +48,15 @@ jobs:
           scripts/build_health_prefs.py scripts/curate_health_prefs.py
           tests/test_build_health_prefs.py tests/test_curate_health_prefs.py
           scripts/export_safety_prefs.py tests/test_safety_prefs.py tests/test_DPO_splits.py
+          scripts/build_health_synthetic_prefs.py tests/test_health_synthetic_prefs.py
       - name: Run offline tests
         run: python -m pytest -q
       - name: Verify frozen pilot files
         run: python scripts/curate_health_prefs.py --verify
       - name: Verify safety candidates, review holds, and frozen split exports
         run: python scripts/export_safety_prefs.py
+      - name: Verify independent synthetic Health candidates and split exports
+        run: python scripts/build_health_synthetic_prefs.py
       - name: Reproduce frozen candidates from committed caches
         run: |
           python scripts/curate_health_prefs.py --output-dir "$RUNNER_TEMP/healthbench-curation"

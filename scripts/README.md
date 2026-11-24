@@ -178,3 +178,27 @@ dependencies. Use the committed `data/dpo_safety_train.jsonl` with
 Human/domain approval and target-tokenizer checks remain pending. See
 [the handoff](../docs/safety_dpo_smoke_test.md) for seven held cases, SFT overlap,
 final-evaluation exclusions, provenance, and limitations.
+
+## Independent synthetic Health split exports
+
+`build_health_synthetic_prefs.py` replays a separately versioned, all-38-case Health
+pilot using the safety approach. Codex authored both answers per case; this tool
+does not call a generator or judge. It preserves original HealthBench multi-turn
+prompts and existing PAB adaptations. A grouped seed-42 30/8 assignment becomes
+28 training / 8 validation pairs after two review-only holds, without reshuffling.
+
+```bash
+# Read-only exact replay of all committed outputs:
+.venv/bin/python scripts/build_health_synthetic_prefs.py
+# Reproducible copies; existing outputs are refused:
+.venv/bin/python scripts/build_health_synthetic_prefs.py --output-dir artifacts/dpo-health-synthetic
+```
+
+Versioned inputs are `data/dpo_health_synthetic_drafts.json` and
+`data/dpo_health_synthetic_split.json`, bound to `health.json`. The script validates
+coverage, source hashes, group assignments, word balance, and review-hold isolation.
+Use `data/dpo_health_train.jsonl` with
+`--validation-data data/dpo_health_validation.jsonl` to retain the explicit split.
+The legacy model-generated folds, score thresholds, and DPO default are unchanged;
+the new all-pool adapter has no held-out test cases in the original Health dataset.
+See [the synthetic Health handoff](../docs/health_synthetic_dpo.md).
