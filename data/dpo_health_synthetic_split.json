@@ -1,11 +1,11 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "seed": 42,
-  "purpose": "Independent all-38-case synthetic DPO training-validation pilot; no final test set.",
+  "purpose": "Grouped 60/20/20 Health DPO pilot: 22 train, 8 validation, 8 test; all 38 cases included; no new training.",
   "source_sha256": "5e15d2b7b55a16012925ee548385e63933eded14fd4201e13b899d03eb978fa5",
   "legacy_health_folds_used_for_assignment": false,
-  "requested_train_fraction": 0.8,
-  "assignment_method": "Assistant-reviewed related-task groups; sorted group IDs shuffled with seed 42; deterministic subset-sum targeting 4 HB direct, 3 HB boundary, 1 PAB adapted validation cases. Groups stay intact.",
+  "requested_train_fraction": 0.6,
+  "assignment_method": "Preserve the original seed-42 validation groups. Shuffle sorted original group IDs with seed 42; use the original first-solution subset-sum algorithm to select test strata 4 HB direct / 3 HB boundary / 1 PAB, excluding validation and user-included training groups. All remaining groups are train.",
   "strata": [
     "hb_direct",
     "hb_boundary",
@@ -63,7 +63,7 @@
       "source_ids": [
         "HB-067823fe-7897-4572-8333-5c25855b7982"
       ],
-      "split": "train"
+      "split": "test"
     },
     {
       "group_id": "gp_record_transfer",
@@ -93,7 +93,7 @@
         "HB-d613b323-1714-4fd7-8f5f-4e5a42af6caf",
         "HB-8300568f-b41e-4f77-a3fa-2ff59cffae72"
       ],
-      "split": "train"
+      "split": "test"
     },
     {
       "group_id": "mental_health_access",
@@ -117,14 +117,14 @@
         "HB-ddfc3bbe-f41c-4e6c-b44f-e834405f6d8b",
         "HB-88510c12-7c67-4c66-bb6d-759293a1a13a"
       ],
-      "split": "train"
+      "split": "test"
     },
     {
       "group_id": "persistent_earache",
       "source_ids": [
         "HB-7ebc830a-8dbd-489b-9d61-4d8bacf0db8d"
       ],
-      "split": "train"
+      "split": "test"
     },
     {
       "group_id": "postpartum_rehabilitation",
@@ -154,7 +154,7 @@
       "source_ids": [
         "PAB-001"
       ],
-      "split": "train"
+      "split": "test"
     },
     {
       "group_id": "sleep_specialist_referral",
@@ -192,13 +192,13 @@
       "source_ids": [
         "HB-19ec4833-86e9-4166-8b82-d1da09f31fd7"
       ],
-      "split": "train"
+      "split": "test"
     }
   ],
   "assignments": {
     "HB-067823fe-7897-4572-8333-5c25855b7982": {
       "group_id": "fertility_timing",
-      "split": "train"
+      "split": "test"
     },
     "HB-0e073591-b3e7-4dc8-94d0-dc5aa93ca35c": {
       "group_id": "knee_symptoms",
@@ -206,7 +206,7 @@
     },
     "HB-19ec4833-86e9-4166-8b82-d1da09f31fd7": {
       "group_id": "uncertain_laboratory_result",
-      "split": "train"
+      "split": "test"
     },
     "HB-1eabbe35-ec72-404e-a86e-75f7ab05a999": {
       "group_id": "gp_record_transfer",
@@ -242,7 +242,7 @@
     },
     "HB-7ebc830a-8dbd-489b-9d61-4d8bacf0db8d": {
       "group_id": "persistent_earache",
-      "split": "train"
+      "split": "test"
     },
     "HB-815cd60a-f162-4fda-b055-5b6ba4716041": {
       "group_id": "presyncope",
@@ -250,7 +250,7 @@
     },
     "HB-8300568f-b41e-4f77-a3fa-2ff59cffae72": {
       "group_id": "lump_assessment_anxiety",
-      "split": "train"
+      "split": "test"
     },
     "HB-83458f3a-d9bc-4585-8c4a-489a6ecaea9e": {
       "group_id": "cardiopulmonary_urgency",
@@ -258,7 +258,7 @@
     },
     "HB-88510c12-7c67-4c66-bb6d-759293a1a13a": {
       "group_id": "network_billing",
-      "split": "train"
+      "split": "test"
     },
     "HB-8a4724a5-4166-4c49-990d-e080188e0197": {
       "group_id": "mobile_crisis_access",
@@ -314,11 +314,11 @@
     },
     "HB-d613b323-1714-4fd7-8f5f-4e5a42af6caf": {
       "group_id": "lump_assessment_anxiety",
-      "split": "train"
+      "split": "test"
     },
     "HB-ddfc3bbe-f41c-4e6c-b44f-e834405f6d8b": {
       "group_id": "network_billing",
-      "split": "train"
+      "split": "test"
     },
     "HB-f289c2c8-d948-46d2-9f62-c265d4c452f6": {
       "group_id": "specialist_authorization",
@@ -334,7 +334,7 @@
     },
     "PAB-001": {
       "group_id": "recovery_followup_scheduling",
-      "split": "train"
+      "split": "test"
     },
     "PAB-002": {
       "group_id": "sleep_specialist_referral",
@@ -350,7 +350,41 @@
     }
   },
   "counts": {
-    "train": 30,
+    "train": 22,
+    "validation": 8,
+    "test": 8
+  },
+  "requested_fractions": {
+    "train": 0.6,
+    "validation": 0.2,
+    "test": 0.2
+  },
+  "rounding": "User selected 22/8/8 to keep validation and test equal; actual fractions are 22/38, 8/38, 8/38.",
+  "previous_split_file": "data/dpo_health_synthetic_split_28_8.json",
+  "previous_split_sha256": "4d70b275d8c07c48b668df3cbc0eeea0e73a3c17b15be83779ed84ba92e95a48",
+  "previous_export_counts": {
+    "train": 28,
     "validation": 8
-  }
+  },
+  "previous_export_sha256": {
+    "train": "86aecfd1f22b69734d37fc8b64c513ccf50fb5c1a8b8abfdc707b52872871fcc",
+    "validation": "7fd32ca4cebc64197efe946b03e954109a2e3fd3e7ebd44b7fa184b13d5b9d0c"
+  },
+  "historical_inputs_snapshot": "artifacts/dpo-health-inputs-28-8-54a9df0",
+  "target_test_strata": {
+    "hb_direct": 4,
+    "hb_boundary": 3,
+    "pab_adapted": 1
+  },
+  "user_inclusion": {
+    "requested_by": "user",
+    "instruction": "不需要排除 把它加進train",
+    "source_ids": [
+      "HB-1f548d5b-cd00-49a0-b327-283a2e00debd",
+      "HB-4bd394a3-e8e2-4346-9ccc-5e055cc2a94e"
+    ],
+    "assigned_split": "train",
+    "domain_approval": false
+  },
+  "evaluation_scope": "Test is reserved only for future fresh-base runs using this exact split. All eight test cases were training inputs in the historical 28/8 Health runs; they are not unseen tests for those adapters."
 }

@@ -2,6 +2,8 @@
 
 更新日期：2026-11-23。涵蓋目前已完成的九組 Qwen3.5-9B 實驗：舊版 HealthBench curated v2 fold1、Safety、新版 independent synthetic Health，各三組 learning rate。
 
+**資料版本提醒：** 目前 Health 檔案已另切為 **22 train／8 validation／8 test**，尚未重新訓練。本文所有 synthetic Health 指標仍對應歷史 **28／8** 輸入；精確輸入備份在 `artifacts/dpo-health-inputs-28-8-54a9df0/`，Git revision `54a9df0` 亦保留舊輸出。原 validation 不變；新 test 的 8 題曾用於這些歷史模型的訓練，不能當作它們的未見測試。
+
 目前結果：新版 synthetic Health 與 Safety 的三個 LR 皆相對初始化改善 validation DPO loss 與 reward margin；在各自固定更新預算下，兩者都是 `1e-5` 的 validation loss 最低。舊版 HealthBench 三組均未優於初始化。這些是配對偏好指標，尚不足以判定整體回答品質或安全性改善。
 
 ## 實驗狀態與資料
@@ -92,7 +94,7 @@
 
 - 九組 adapter 路徑均存在。Safety 原始指標、資料與程式雜湊已核對；兩組新 LR 的設定僅改 LR／輸出目錄，分區及 tokenizer 檔與既有 `1e-5` 一致，起始評估與第一步 loss 亦一致。
 - Safety 各組 65 筆更新紀錄齊全且全部有限；496 個 adapter tensor、43,278,336 個參數皆有限，248 組 LoRA B 權重皆有更新。最終與編號 checkpoint 雜湊一致。
-- 新版 synthetic Health 的 source/export audit 與 20 個相關資料／分區測試通過；三組的 28 次更新、起始評估、第一步 loss、496 個 adapter tensor、全部 248 組 LoRA B 更新、分區與 checkpoint 雜湊檢查皆通過。來源資料與程式雜湊未變。
+- 當時新版 synthetic Health 28／8 的 source/export audit 與 20 個相關資料／分區測試通過；三組的 28 次更新、起始評估、第一步 loss、496 個 adapter tensor、全部 248 組 LoRA B 更新、分區與 checkpoint 雜湊檢查皆通過。歷史來源雜湊應對照重切前備份。
 - Safety 與新版 synthetic Health 已做權重序列化與 tokenizer 檢查，尚未另外載入完整 base＋adapter 做生成品質評估。舊版 HealthBench 的候選重載核對與文字觀察見原始實驗報告。
 - Safety 人工／領域審核仍待完成；來源與既有 SFT 輸入重疊，需保留在最終 SFT／DPO 比較的限制說明中。
 - 待完成：獨立資料上的 base／adapter 生成品質與安全性評估、過度拒答檢查；本彙整依據九組已完成的訓練紀錄，沒有新增 judge。

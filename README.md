@@ -81,11 +81,15 @@ this validation set as a clean final SFT-to-DPO evaluation. See the
 [safety handoff](docs/safety_dpo_smoke_test.md).
 
 An independent **synthetic Health pilot** follows the same grouped seed-42 approach
-over all 38 Health cases: 30/8 assignments become **28 training / 8 validation**
-pairs after two review holds. Use `data/dpo_health_train.jsonl` with
+over all 38 Health cases. The current user-selected 60/20/20 allocation is
+**22 training / 8 validation / 8 test** pairs. Original validation is unchanged;
+two pending-review pairs are included in training at the user's request, with
+their review concerns retained. Use `data/dpo_health_train.jsonl` with
 `--validation-data data/dpo_health_validation.jsonl`. Both answers are Codex-authored,
-not model samples or JEV-scored responses. This experiment consumes both legacy
-Health folds, so its adapter cannot be evaluated as held out on those cases.
+not model samples or JEV-scored responses. Reserve `data/dpo_health_test.jsonl`
+for evaluation of future fresh-base runs using this split, after LR selection.
+Those eight test cases were training inputs in the completed **28/8** Health runs;
+they are not unseen tests for those existing adapters. No 22/8/8 training has run.
 The original curated folds and training default remain separate. See the
 [synthetic Health handoff](docs/health_synthetic_dpo.md) for provenance and commands.
 

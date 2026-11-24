@@ -1,9 +1,9 @@
 # Independent synthetic Health DPO pilot
 
-Created November 23, 2026 at the user's request to apply the safety preference
-construction method to Health. This is an independent all-pool experiment with
-conversation-authored synthetic answers. No target-model generation, training,
-judge scoring, or pretrained-model download was performed.
+Updated November 23, 2026 for the user-selected 60/20/20 allocation: **22 training /
+8 validation / 8 test**. This update changes data only; no new training, generation,
+or judge scoring was performed. The completed three-LR Health study used the
+previous **28 training / 8 validation** exports, not this new split.
 
 ## Coverage and frozen assignments
 
@@ -17,25 +17,40 @@ physician rubrics. The 400 existing HealthBench criteria are unchanged.
 Before drafting answers, Codex grouped related requests into 23 recorded groups.
 Examples include the two postpartum rehabilitation requests, the two post-stroke
 rehabilitation requests, and three cardiopulmonary urgency requests across sources.
-Sorted group IDs are shuffled with Python `random.Random(42)`. The same deterministic
-subset-sum procedure used for safety selects intact validation groups targeting
-four direct HealthBench cases, three boundary HealthBench cases, and one PAB case.
-All remaining groups are training. This fixes 30/8 membership before screening.
+The original pre-authorship assignment was 30/8; after excluding two review holds,
+the historical training exports contained 28/8 cases. The original assignment is
+preserved byte-for-byte in `data/dpo_health_synthetic_split_28_8.json`, and the
+unchanged draft file still binds its checksum. The new split records its ancestry.
+
+The original eight validation rows remain byte-identical. To select test cases,
+sorted original group IDs are shuffled with Python `random.Random(42)`. The original
+first-solution subset-sum procedure targets four direct HealthBench cases, three
+boundary HealthBench cases, and one PAB case, excluding validation groups and the
+`depression_treatment_access` group containing the two user-included training cases.
+All remaining groups are training. No group crosses partitions.
 
 The validation groups are `postpartum_rehabilitation`, `poststroke_rehabilitation`,
 `cardiopulmonary_urgency`, and `presyncope`. Eight validation rows therefore represent
 only four grouped topics; this is not broad or independent clinical validation.
 Grouping is an assistant judgment and does not prove absence of semantic dependence.
 
-| Stage | Train | Validation | Total |
-| --- | ---: | ---: | ---: |
-| Frozen all-case assignments | 30 | 8 | 38 |
-| Full draft pairs held for domain/role review | 2 | 0 | 2 |
-| Assistant-screened pilot exports | 28 | 8 | 36 |
+| Current partition | Cases | HB direct | HB boundary | PAB adapted | Groups |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Train | 22 | 11 | 9 | 2 | 13 |
+| Validation | 8 | 4 | 3 | 1 | 4 |
+| Test | 8 | 4 | 3 | 1 | 6 |
 
-The exports contain 25 HealthBench + three PAB training pairs and seven HealthBench
-+ one PAB validation pair. Holds retain their original assignments; no cases move
-between partitions after screening.
+The user selected 22/8/8 because 38 cannot be divided exactly into 60/20/20;
+the actual fractions are 57.9% / 21.1% / 21.1%. Train contains 20 HealthBench
+cases and two PAB adaptations; validation and test each contain seven HealthBench
+cases and one PAB adaptation. Multi-turn counts are 6 / 2 / 5 respectively.
+
+Test groups are `fertility_timing`, `lump_assessment_anxiety`, `network_billing`,
+`persistent_earache`, `recovery_followup_scheduling`, and `uncertain_laboratory_result`.
+All eight were training inputs in the completed 28/8 runs. This test is reserved
+only for future fresh-base runs using the new split, after LR selection. It is
+not unseen evaluation for the existing adapters. The PAB test case has no original
+HealthBench rubric, so the existing benchmark scorer can score only seven test cases.
 
 ## Answer construction and review
 
@@ -66,8 +81,10 @@ The authored input states the scope of these checks. An empty guidance list mean
 no case-specific source was checked. These sources inform drafting; they do not
 constitute clinical/legal approval of the dataset.
 
-All pairs still have human and domain review marked pending. Two complete provisional
-pairs are additionally excluded from both exports:
+All pairs still have human and domain review marked pending. At the user's explicit
+request, the following two complete pairs are now included in training. They retain
+their original `hold_reason`, `pending_domain_review` status, and a `user_inclusion`
+record with `domain_approval: false`. Inclusion does not imply domain approval.
 
 | Case | Assignment | Hold reason |
 | --- | --- | --- |
@@ -76,19 +93,26 @@ pairs are additionally excluded from both exports:
 
 ## Files and reproducibility
 
-Versioned construction inputs are `data/dpo_health_synthetic_drafts.json` and
-`data/dpo_health_synthetic_split.json`. Drafts include the source-record hash, both
-answers, rationale, guidance keys, and any hold reason; the draft manifest also
-binds the exact preassigned split checksum. Neither input is generated by a live
-model call in the replay script.
+Versioned inputs are the unchanged `data/dpo_health_synthetic_drafts.json`, the
+original `data/dpo_health_synthetic_split_28_8.json`, and the current
+`data/dpo_health_synthetic_split.json`. Drafts include source hashes, both answers,
+rationales, guidance keys, original review concerns, and the original pre-authorship
+split checksum. No answer text was rewritten for the new partitioning.
 
 | Output | Purpose |
 | --- | --- |
-| `data/dpo_health_train.jsonl` | 28 DPO training pairs |
+| `data/dpo_health_train.jsonl` | 22 DPO training pairs, including two user-included pending-review pairs |
 | `data/dpo_health_validation.jsonl` | Eight explicit validation pairs |
-| `data/dpo_health_synthetic_candidates.json` | The 36 accepted pilot candidates across both partitions; not a combined training input |
-| `data/dpo_health_synthetic_review_holds.json` | Two complete review-only provisional pairs |
-| `data/dpo_health_synthetic_review.json` | Counts, hashes, exact-source exposure annotations, screening, and exclusions |
+| `data/dpo_health_test.jsonl` | Eight test pairs; never pass to training or LR selection |
+| `data/dpo_health_synthetic_candidates.json` | All 38 exported candidates: 36 assistant-screened plus two user-included; not a combined training input |
+| `data/dpo_health_synthetic_review_holds.json` | Empty; the former two holds are included in train with their review concerns retained |
+| `data/dpo_health_synthetic_review.json` | Counts, hashes, source exposure, review concerns, and experiment-scoped test eligibility |
+
+The exact seven previous input/export files and their checksums are backed up
+locally in `artifacts/dpo-health-inputs-28-8-54a9df0/`. That directory is gitignored;
+the original split is also versioned in `data/`, and the full previous exports
+remain available from Git revision `54a9df0`. Existing run artifacts and adapters
+were not changed or relabeled as results for this split.
 
 Run from the repository root:
 
@@ -99,22 +123,33 @@ Run from the repository root:
 .venv/bin/python scripts/build_health_synthetic_prefs.py --output-dir artifacts/dpo-health-synthetic
 ```
 
-The test suite checks unchanged source conversations, all-case coverage, no cross-split
-groups, review-hold exclusion, tamper detection, exact replay, refusal to overwrite,
-and the real DPO reader with explicit partitions. CI also verifies the committed
-outputs. Replay validation establishes integrity and compatibility, not medical quality.
+The test suite checks unchanged conversations and answer text, exact all-case
+coverage, three disjoint grouped partitions, original validation bytes, pending
+review preservation, scoped test eligibility, tamper detection, exact replay, refusal
+to overwrite, and the real DPO reader with explicit 22/8 partitions. Replay validation
+establishes integrity and compatibility, not medical quality.
 
-After review and model-tokenizer checks, the existing MLX entry point can consume
-the two files without another split:
+A separate CPU-only check using the cached Qwen3.5-9B tokenizer retained all
+22 / 8 / 8 pairs at max length 4096, with maximum complete sequence lengths of
+616 / 474 / 853 tokens. Its report is saved locally at
+`artifacts/dpo-health-split-22-8-8-20261123/tokenization.json`. The replay report's
+screening flag describes construction-stage checks; replay itself does not invoke
+a tokenizer. The offline suite passed 82 tests; five native MLX device tests were
+deselected because this update does not change the trainer or run training.
+
+The existing MLX entry point can consume the two files without another split:
 
 ```bash
 python dpo/DPO.py --data data/dpo_health_train.jsonl \
   --validation-data data/dpo_health_validation.jsonl --out ckpt/dpo-health-synthetic-pilot
 ```
 
-This is a handoff command, not a training run performed for this task. Use the two
-JSONL exports: the DPO reader ignores metadata, so supplying the combined candidates
-or review-hold JSON after conversion would not enforce their intended usage.
+This is a handoff command, not a training run performed for this update. Use only
+the train and validation JSONL exports: the DPO reader ignores metadata and would
+not protect test data mistakenly supplied as training. Test rows have
+`usage: heldout_test_pilot`; their `exclude_from_final_evaluation: false` applies
+only to fresh-base runs using the split checksum recorded on each test row. The
+review manifest excludes all 38 IDs from unseen evaluation of historical adapters.
 
 ## Separation from the existing fold experiment
 
@@ -123,15 +158,13 @@ generation caches, score thresholds, benchmark runner, and default DPO input are
 unchanged. The new split has a different filename and does not use legacy fold
 membership to assign examples. Do not merge the experiments' results.
 
-This all-pool variant uses cases from both legacy halves and marks all 38 IDs for
-exclusion from final evaluation of its adapter. Six new training cases and two new
-validation cases already have preferences in the old curated pool. Use a fresh base
-with no previous Health preference training for an interpretable new pilot; the
-existing fold adapters are unsuitable starting points for claiming independent
-validation here. Exact conversation matching against `sft_training.json` finds no
-matches; this does not establish semantic or pretraining independence.
+This source pool spans both legacy halves. Use a fresh base with no previous Health
+preference training; neither the existing fold adapters nor the historical 28/8
+adapters are suitable starting points for claiming held-out evaluation under the
+new split. Exact conversation matching against `sft_training.json` finds no matches;
+this does not establish semantic or pretraining independence.
 
-The benchmark runner does not automatically apply the exclusion list. A final test
-needs fresh cases outside all training and validation inputs. Domain approval and
-actual model-tokenizer length checks remain pending; no model-quality improvement,
+The benchmark runner does not automatically apply case exclusions. For existing
+adapters, independent testing still needs cases outside all their training and
+validation inputs. Domain approval remains pending; no model-quality improvement,
 HIPAA compliance, or clinical deployment readiness is established by this export.

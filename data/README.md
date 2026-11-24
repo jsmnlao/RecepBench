@@ -85,28 +85,33 @@ receptionist-role compliance or privacy safety. Review selected answers before t
 
 ## Independent synthetic Health DPO pilot
 
-The all-case synthetic variant uses the same method as the safety pilot: related
-requests stay in one group, seed 42 fixes the approximately 80/20 assignment before
-answer drafting, and review holds are removed without reshuffling. All **38 cases**
-have complete Codex-authored chosen/rejected drafts. The **30 train / 8 validation**
-assignment produces **28 training / 8 validation** pairs after two clinical/role
-review holds are removed. The 34 HealthBench conversations are unchanged, including
+The current user-selected 60/20/20 allocation exports all **38 cases** as
+**22 training / 8 validation / 8 test** pairs. Related requests stay in one group,
+seed 42 selects intact groups, and the original eight validation cases are unchanged.
+Two formerly held clinical/role-review pairs are included in training at the user's
+request; their original concerns and pending review status remain recorded. All
+chosen/rejected text and the 34 HealthBench conversations are unchanged, including
 assistant history; the four PAB cases use their existing project-written adaptations.
 
-- `dpo_health_train.jsonl` / `dpo_health_validation.jsonl`: explicit DPO partitions.
-- `dpo_health_synthetic_candidates.json`: 36 assistant-screened pilot candidates.
-- `dpo_health_synthetic_review_holds.json`: two full review-only provisional pairs.
+- `dpo_health_train.jsonl` / `dpo_health_validation.jsonl` / `dpo_health_test.jsonl`:
+  explicit 22/8/8 partitions; only train and validation go to the DPO trainer.
+- `dpo_health_synthetic_candidates.json`: 38 exported candidates, comprising
+  36 assistant-screened pairs and two user-included pending-review pairs.
+- `dpo_health_synthetic_review_holds.json`: now empty; the two former holds retain
+  their review reasons and user-inclusion provenance in the training rows.
 - `dpo_health_synthetic_split.json`: all-case grouped assignments, separate from
   the unchanged legacy `dpo_health_split.json`.
-- `dpo_health_synthetic_drafts.json`: versioned answer text, rationales, review holds,
-  and background-guidance links for exact replay.
+- `dpo_health_synthetic_split_28_8.json`: original 30/8 assignments that produced
+  the historical 28/8 exports; its hash remains bound to the unchanged drafts.
+- `dpo_health_synthetic_drafts.json`: unchanged answer text, rationales, original
+  review concerns, and background-guidance links for exact replay.
 - `dpo_health_synthetic_review.json`: hashes, counts, exclusions, and limitations.
 
-This is a separate all-pool experiment, not an extension of the fold experiment
-above. It uses cases from both legacy halves; none of the 38 is a final held-out
-test case for its adapter. Two new validation cases already have legacy curated
-preferences, so use a fresh base rather than a Health-trained adapter for this
-pilot. Answers were not sampled from Qwen/Gemma or scored by JEV; original clinical
+The completed Health LR runs used the previous **28/8** exports. All eight new test
+cases were training cases in those runs, so this test is reserved only for future
+fresh-base runs using the new split. Do not use it to tune LR or to claim unseen
+evaluation of existing Health-trained adapters. The legacy fold experiment remains
+separate. Answers were not sampled from Qwen/Gemma or scored by JEV; original clinical
 rubrics are linked for provenance, not presented as scores or approval. All human
 and domain reviews remain pending. Verify with
 `.venv/bin/python scripts/build_health_synthetic_prefs.py` and see the

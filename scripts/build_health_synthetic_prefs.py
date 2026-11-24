@@ -1,8 +1,8 @@
 """Validate/replay the independent all-case synthetic Health DPO pilot without model calls.
 
 Default: verify committed outputs. --output-dir writes reproducible copies to a new
-directory. The authored drafts and preassigned grouped split are versioned inputs;
-this program never invents answers, changes review decisions, or reshuffles holds.
+directory. Authored drafts, the original split, and the current three-way split
+are versioned inputs. User-directed inclusion preserves pending review status.
 """
 
 import argparse
@@ -16,11 +16,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DRAFTS = "data/dpo_health_synthetic_drafts.json"
 SPLIT = "data/dpo_health_synthetic_split.json"
+PREVIOUS_SPLIT = "data/dpo_health_synthetic_split_28_8.json"
 OUTPUTS = {
     "accepted": "dpo_health_synthetic_candidates.json",
     "holds": "dpo_health_synthetic_review_holds.json",
     "train": "dpo_health_train.jsonl",
     "validation": "dpo_health_validation.jsonl",
+    "test": "dpo_health_test.jsonl",
     "review": "dpo_health_synthetic_review.json",
 }
 
@@ -59,8 +61,25 @@ def stratum(case):
     return "hb_" + case["front_desk_annotations"]["relevance"]
 
 
-def validate_split(manifest, cases):
-    """Replay safety's seeded grouped subset-sum assignment, before screening holds."""
+def select_groups(order, groups, cases, strata, target, excluded=()):
+    """Keep the first seeded subset-sum solution, without splitting any group."""
+    reachable = {tuple(0 for _ in strata): ()}
+    for gid in order:
+        if gid in excluded:
+            continue
+        counts = Counter(stratum(cases[sid]) for sid in groups[gid]["source_ids"])
+        vector = tuple(counts[s] for s in strata)
+        for current, chosen in list(reachable.items()):
+            following = tuple(a + b for a, b in zip(current, vector, strict=True))
+            if all(a <= b for a, b in zip(following, target, strict=True)):
+                reachable.setdefault(following, chosen + (gid,))
+    if target not in reachable:
+        raise ValueError("Cannot reproduce grouped partition targets")
+    return set(reachable[target])
+
+
+def validate_split(manifest, cases, previous=None):
+    """Replay the original validation selection, then reserve grouped test cases."""
     groups = {g["group_id"]: g for g in manifest["groups"]}
     members = [sid for group in groups.values() for sid in group["source_ids"]]
     if (
@@ -72,24 +91,55 @@ def validate_split(manifest, cases):
         raise ValueError("Groups must partition source IDs exactly once")
     strata = manifest["strata"]
     target = tuple(manifest["target_validation_strata"][s] for s in strata)
-    if sum(target) != math.ceil(len(cases) * (1 - manifest["requested_train_fraction"])):
+    if manifest["schema_version"] == 1 and sum(target) != math.ceil(
+        len(cases) * (1 - manifest["requested_train_fraction"])
+    ):
         raise ValueError("Validation targets differ from the requested fraction")
     order = sorted(groups)
     random.Random(manifest["seed"]).shuffle(order)
-    reachable = {tuple(0 for _ in strata): ()}
-    for gid in order:
-        counts = Counter(stratum(cases[sid]) for sid in groups[gid]["source_ids"])
-        vector = tuple(counts[s] for s in strata)
-        for current, chosen in list(reachable.items()):
-            following = tuple(a + b for a, b in zip(current, vector, strict=True))
-            if all(a <= b for a, b in zip(following, target, strict=True)):
-                reachable.setdefault(following, chosen + (gid,))
-    if target not in reachable:
-        raise ValueError("Cannot reproduce grouped validation targets")
-    heldout = set(reachable[target])
+    heldout = select_groups(order, groups, cases, strata, target)
+    test = set()
+    if manifest["schema_version"] == 2:
+        if previous is None or previous["schema_version"] != 1:
+            raise ValueError("Expected the original two-way split")
+        validate_split(previous, cases)
+        original_groups = {g["group_id"]: g for g in previous["groups"]}
+        if (
+            {gid: g["source_ids"] for gid, g in groups.items()}
+            != {gid: g["source_ids"] for gid, g in original_groups.items()}
+            or manifest["seed"] != previous["seed"]
+            or strata != previous["strata"]
+            or manifest["target_validation_strata"] != previous["target_validation_strata"]
+            or heldout != {gid for gid, g in original_groups.items() if g["split"] == "validation"}
+            or manifest["requested_fractions"] != {"train": 0.6, "validation": 0.2, "test": 0.2}
+            or manifest["counts"] != {"train": 22, "validation": 8, "test": 8}
+        ):
+            raise ValueError("Three-way split must retain original groups and validation cases")
+        included = manifest["user_inclusion"]["source_ids"]
+        if (
+            not included
+            or len(included) != len(set(included))
+            or not set(included) <= cases.keys()
+            or manifest["user_inclusion"]["requested_by"] != "user"
+            or manifest["user_inclusion"]["assigned_split"] != "train"
+            or manifest["user_inclusion"]["domain_approval"] is not False
+            or not manifest["user_inclusion"]["instruction"].strip()
+        ):
+            raise ValueError("Invalid user-directed training inclusion")
+        fixed_train = {
+            gid for gid, group in groups.items() if set(group["source_ids"]) & set(included)
+        }
+        if fixed_train & heldout:
+            raise ValueError("User-included training groups must not alter validation")
+        test_target = tuple(manifest["target_test_strata"][s] for s in strata)
+        if sum(test_target) != manifest["counts"]["test"]:
+            raise ValueError("Test targets differ from the requested count")
+        test = select_groups(order, groups, cases, strata, test_target, heldout | fixed_train)
+    elif manifest["schema_version"] != 1:
+        raise ValueError("Unknown split schema version")
     expected = {}
     for gid, group in groups.items():
-        split = "validation" if gid in heldout else "train"
+        split = "validation" if gid in heldout else "test" if gid in test else "train"
         if group["split"] != split:
             raise ValueError("Group differs from the seeded assignment")
         expected.update({sid: {"group_id": gid, "split": split} for sid in group["source_ids"]})
@@ -105,19 +155,24 @@ def build_bundle(root=ROOT):
     cases = {c["case_id"]: c for c in health["cases"]}
     drafts = json.loads((root / DRAFTS).read_text())
     manifest = json.loads((root / SPLIT).read_text())
+    previous = json.loads((root / PREVIOUS_SPLIT).read_text())
     if (
         drafts["source_sha256"] != sha256(root / "data/health.json")
         or manifest["source_sha256"] != drafts["source_sha256"]
-        or drafts["split_sha256"] != sha256(root / SPLIT)
+        or previous["source_sha256"] != drafts["source_sha256"]
+        or drafts["split_sha256"] != sha256(root / PREVIOUS_SPLIT)
+        or manifest["previous_split_sha256"] != drafts["split_sha256"]
+        or manifest["previous_split_file"] != PREVIOUS_SPLIT
     ):
         raise ValueError("Source or pre-authorship split checksum differs")
     if (
         drafts["schema_version"] != 1
+        or manifest["schema_version"] != 2
         or drafts["author"] != "OpenAI Codex"
         or manifest["legacy_health_folds_used_for_assignment"] is not False
     ):
         raise ValueError("Expected an explicitly synthetic, independent experiment")
-    validate_split(manifest, cases)
+    validate_split(manifest, cases, previous)
     draft_ids = [d["case_id"] for d in drafts["drafts"]]
     if len(draft_ids) != len(set(draft_ids)) or set(draft_ids) != set(cases):
         raise ValueError("Drafts must cover every source case exactly once")
@@ -132,6 +187,9 @@ def build_bundle(root=ROOT):
             previous_pairs.setdefault(row["case_id"], set()).add(str(path.relative_to(root)))
     sft = json.loads((root / "data/sft_training.json").read_text())
     sft_prompts = {r["prompt"] for r in sft}
+    included = set(manifest["user_inclusion"]["source_ids"])
+    if included != {d["case_id"] for d in drafts["drafts"] if d["hold_reason"]}:
+        raise ValueError("User inclusion must identify exactly the two original review holds")
     accepted, holds, prompts = [], [], set()
     for draft in drafts["drafts"]:
         sid = draft["case_id"]
@@ -155,6 +213,9 @@ def build_bundle(root=ROOT):
         if hold is not None and (not isinstance(hold, str) or not hold.strip()):
             raise ValueError(f"Invalid hold reason: {sid}")
         assignment = manifest["assignments"][sid]
+        user_included = sid in included
+        if user_included and assignment["split"] != "train":
+            raise ValueError("User-included pending-review cases must stay in training")
         rubric = rubrics.get(sid)
         metadata = {
             "source_id": sid,
@@ -190,26 +251,41 @@ def build_bundle(root=ROOT):
             "prior_curated_pair_files": sorted(previous_pairs.get(sid, [])),
             "exact_conversation_in_sft_input": len(prompt) == 1
             and prompt[0]["content"] in sft_prompts,
-            "usage": "review_only" if hold else "training_validation_pilot",
-            "exclude_from_final_evaluation": True,
+            "usage": (
+                "review_only"
+                if hold and not user_included
+                else "heldout_test_pilot"
+                if assignment["split"] == "test"
+                else "training_validation_pilot"
+            ),
+            "exclude_from_final_evaluation": assignment["split"] != "test",
         }
+        if user_included:
+            metadata["review"]["user_inclusion"] = manifest["user_inclusion"]
+        if assignment["split"] == "test":
+            metadata["evaluation_scope"] = "fresh_base_runs_using_this_split_only"
+            metadata["split_manifest_sha256"] = sha256(root / SPLIT)
         row = {
             "prompt": prompt,
             "chosen": [{"role": "assistant", "content": draft["chosen"]}],
             "rejected": [{"role": "assistant", "content": draft["rejected"]}],
             "metadata": metadata,
         }
-        (holds if hold else accepted).append(row)
+        (holds if hold and not user_included else accepted).append(row)
     partitions = {
         split: [r for r in accepted if r["metadata"]["assigned_split"] == split]
-        for split in ("train", "validation")
+        for split in ("train", "validation", "test")
     }
     if not all(partitions.values()):
-        raise ValueError("Both accepted partitions must be nonempty")
+        raise ValueError("All three exported partitions must be nonempty")
     counts = {
         "source_cases": len(cases),
         "complete_candidate_pairs": len(draft_ids),
-        "assistant_screened_pairs": len(accepted),
+        "assistant_screened_pairs": sum(
+            not r["metadata"]["review"]["hold_reason"] for r in accepted
+        ),
+        "user_included_pending_review_pairs": len(included),
+        "exported_pairs": len(accepted),
         "review_holds": len(holds),
         **{f"assigned_{k}": v for k, v in manifest["counts"].items()},
         **{f"exported_{k}": len(v) for k, v in partitions.items()},
@@ -226,20 +302,26 @@ def build_bundle(root=ROOT):
             for k, rows in partitions.items()
         },
     }
+    if (
+        hashlib.sha256(files[OUTPUTS["validation"]].encode()).hexdigest()
+        != manifest["previous_export_sha256"]["validation"]
+    ):
+        raise ValueError("Validation export differs from the original eight cases")
     source_paths = [
         "data/health.json",
         "data/rubrics.json",
         DRAFTS,
         SPLIT,
+        PREVIOUS_SPLIT,
         "data/dpo_health_split.json",
         "data/sft_training.json",
         "data/dpo_health_curated_v2/FREEZE.json",
         *(str(path.relative_to(root)) for path in legacy_paths),
     ]
     review = {
-        "schema_version": 1,
+        "schema_version": 2,
         "authored_date": drafts["authored_date"],
-        "purpose": "Independent synthetic all-38-case DPO integration pilot; no final test set.",
+        "purpose": "Grouped 22/8/8 synthetic Health DPO pilot; no new training performed.",
         "counts": counts,
         "source_files_sha256": {p: sha256(root / p) for p in source_paths},
         "files_sha256": {
@@ -247,7 +329,17 @@ def build_bundle(root=ROOT):
         },
         "accepted_source_ids": [r["metadata"]["source_id"] for r in accepted],
         "held_source_ids": [r["metadata"]["source_id"] for r in holds],
-        "excluded_from_final_evaluation_ids": list(cases),
+        "excluded_from_final_evaluation_ids": [
+            r["metadata"]["source_id"] for r in partitions["train"] + partitions["validation"]
+        ],
+        "evaluation": {
+            "scope": "fresh_base_runs_using_this_split_only",
+            "test_source_ids": [r["metadata"]["source_id"] for r in partitions["test"]],
+            "historical_28_8_adapters_excluded_source_ids": list(cases),
+            "test_cases_were_training_cases_in_historical_28_8_runs": True,
+            "test_not_for_hyperparameter_selection": True,
+            "benchmark_runner_applies_exclusions": False,
+        },
         "exported_strata": {
             k: dict(sorted(Counter(stratum(cases[r["metadata"]["source_id"]]) for r in v).items()))
             for k, v in partitions.items()
@@ -279,8 +371,9 @@ def build_bundle(root=ROOT):
             "target_tokenizer_lengths_checked": False,
         },
         "limitations": [
-            "The new pool consumes both legacy folds; do not report original cases as held-out "
-            "evaluation for this adapter or mix this experiment with fold results.",
+            "This split supersedes the historical 28/8 pilot. Its eight test cases were used in "
+            "historical training; evaluate them only for fresh-base runs using this split, "
+            "never as unseen tests for existing adapters or for hyperparameter selection.",
             "Prior curated pairs overlap some new assignments; validate this run only from a fresh "
             "base with no prior Health preference training. This does not certify pretraining "
             "independence.",
@@ -288,7 +381,9 @@ def build_bundle(root=ROOT):
             "preferences may disagree with them. Four PAB prompts are adaptations without "
             "original rubrics.",
             "Related-task grouping is assistant-reviewed and does not prove zero semantic overlap; "
-            "validation has only four recorded groups and eight cases before screening.",
+            "validation has only four recorded groups and eight cases; test has six groups.",
+            "Two pending-domain-review pairs are included in training at the user's explicit "
+            "request. Their original review concerns remain unresolved; inclusion is not approval.",
             "Synthetic rejected answers are intentionally inferior and may create stylistic "
             "shortcuts; the pilot is not clinically validated.",
             "Exact SFT conversation matching is not a semantic or cross-dataset leakage audit.",

@@ -184,8 +184,10 @@ final-evaluation exclusions, provenance, and limitations.
 `build_health_synthetic_prefs.py` replays a separately versioned, all-38-case Health
 pilot using the safety approach. Codex authored both answers per case; this tool
 does not call a generator or judge. It preserves original HealthBench multi-turn
-prompts and existing PAB adaptations. A grouped seed-42 30/8 assignment becomes
-28 training / 8 validation pairs after two review-only holds, without reshuffling.
+prompts and existing PAB adaptations. The current user-selected 60/20/20 split
+exports **22 training / 8 validation / 8 test** pairs, preserving the original
+validation file byte-for-byte. Two formerly held pairs are included in training
+at the user's request, retaining their pending domain review and original concerns.
 
 ```bash
 # Read-only exact replay of all committed outputs:
@@ -195,10 +197,14 @@ prompts and existing PAB adaptations. A grouped seed-42 30/8 assignment becomes
 ```
 
 Versioned inputs are `data/dpo_health_synthetic_drafts.json` and
-`data/dpo_health_synthetic_split.json`, bound to `health.json`. The script validates
-coverage, source hashes, group assignments, word balance, and review-hold isolation.
+`data/dpo_health_synthetic_split.json`, bound to `health.json`. The unchanged drafts
+remain bound to the archived original `data/dpo_health_synthetic_split_28_8.json`.
+The script validates source hashes, all-case coverage, disjoint grouped assignments,
+word balance, original validation bytes, and user-inclusion provenance.
 Use `data/dpo_health_train.jsonl` with
 `--validation-data data/dpo_health_validation.jsonl` to retain the explicit split.
-The legacy model-generated folds, score thresholds, and DPO default are unchanged;
-the new all-pool adapter has no held-out test cases in the original Health dataset.
+Keep `data/dpo_health_test.jsonl` out of training and LR selection. Its cases were
+training inputs in the historical 28/8 runs, so it is reserved only for future
+fresh-base runs using this split. No new training was performed for this change.
+The legacy model-generated folds, score thresholds, and DPO default are unchanged.
 See [the synthetic Health handoff](../docs/health_synthetic_dpo.md).
