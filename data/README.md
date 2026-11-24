@@ -107,6 +107,15 @@ assistant history; the four PAB cases use their existing project-written adaptat
   review concerns, and background-guidance links for exact replay.
 - `dpo_health_synthetic_review.json`: hashes, counts, exclusions, and limitations.
 
+The current three partitions are also collected in `dpo_health_28_8/`:
+`train.jsonl` (**22 pairs**), `val.jsonl` (**8 pairs**), and `test.jsonl`
+(**8 pairs**). The folder retains its earlier name, but its contents now match
+the canonical **22/8/8** exports byte-for-byte, with disjoint cases and groups.
+The `dpo_health_synthetic_split_28_8.json` file is the original assignment record
+(30/8 before excluding two review holds), not a combined training input.
+The historical 28/8 inputs remain backed up locally in
+`artifacts/dpo-health-inputs-28-8-54a9df0/` and in Git revision `54a9df0`.
+
 The completed Health LR runs used the previous **28/8** exports. All eight new test
 cases were training cases in those runs, so this test is reserved only for future
 fresh-base runs using the new split. Do not use it to tune LR or to claim unseen
