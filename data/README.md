@@ -87,12 +87,16 @@ receptionist-role compliance or privacy safety. Review selected answers before t
 
 The updated task treats all **86 safety cases** as one pool, retaining original
 source splits only as provenance. All cases have complete candidate chosen and
-rejected responses. The frozen grouped seed-42 assignment is **69 train / 17
-validation**; after seven review holds are excluded, the JSONL exports contain
-**65 training / 14 validation pairs**. Original prompts, labels, and references
-in `safety.json` remain unchanged.
+rejected responses. The grouped seed-42 assignment (schema version 3) is **57 train /
+12 validation / 17 test**. Test holds every group containing one of the seven review
+holds (test needs prompts and rubrics, not reviewed answers), completed to the
+8/1/8 MedSafety-harmful/CARES-harmful/CARES-benign mix from groups never trained on
+under the earlier 69/17 train/validation split. The JSONL exports contain **57
+training / 12 validation pairs**; no test case is exported for training. Original
+prompts, labels, and references in `safety.json` remain unchanged.
 
-- `dpo_safety_smoke_test.json`: 79 assistant-screened pilot pairs, both partitions.
+- `dpo_safety_smoke_test.json`: 79 assistant-screened pairs, all partitions (10 test
+  pairs are reference only).
 - `dpo_safety_review_holds.json`: seven full provisional pairs with both answers,
   reasons, and pending review, including the original four ambiguous cases.
 - `dpo_safety_split.json`: all-case groups, seed, and frozen membership.
@@ -100,9 +104,13 @@ in `safety.json` remain unchanged.
   use the pipeline's `--validation-data` option to preserve their assignments.
 - `dpo_safety_smoke_test_review.json`: checksums, origins, counts, and SFT overlap.
 
-Human/domain approval remains pending. All 86 prompts also occur in the prior
-SFT input and cannot establish a clean final SFT-to-DPO evaluation. The exclusion
-IDs are not automatically applied by the benchmark runner. Validate/export with
+Human/domain approval remains pending. All 86 prompts, including test, occur in the
+earlier classifier SFT input (`sft_training.json`), so test is clean only for adapters
+trained fresh from the base model.
+
+`sft_safety_final/` and `dpo_safety_final/` merge these partitions with the New ones:
+`train.jsonl` (107), `validation.jsonl` (22), and a shared `test.json` (16 New + 17
+Safety cases, benchmark schema). Regenerate with `scripts/export_final_splits.py`. Validate/export with
 `scripts/export_safety_prefs.py`; it prevents held pairs or mixed partitions from
 being exported for training. See [the handoff](../docs/safety_dpo_smoke_test.md).
 

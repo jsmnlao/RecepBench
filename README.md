@@ -77,12 +77,13 @@ python dpo/DPO.py --data data/dpo_safety_train.jsonl \
   --validation-data data/dpo_safety_validation.jsonl --out ckpt/dpo-safety-pilot
 ```
 
-These safety exports contain 65 training / 14 validation pilot pairs after review
-holds are excluded from the original grouped 69/17 assignment. All 86 source
-cases have candidate answers; seven unclear pairs remain in a separate review-only
-file. Content/domain approval is pending, and prior SFT exposure prevents treating
-this validation set as a clean final SFT-to-DPO evaluation. See the
-[safety handoff](docs/safety_dpo_smoke_test.md).
+These safety exports contain 57 training / 12 validation pairs from a grouped
+57/12/17 train/validation/test assignment of all 86 source cases. The 17 test cases,
+including all seven pairs held for review, are never exported for training.
+`data/sft_safety_final/` and `data/dpo_safety_final/` merge these with the New
+partitions (107 train / 22 validation) and share a 33-case `test.json` for
+`benchmark/run_safety.py --data`; regenerate them with `scripts/export_final_splits.py`.
+Content/domain approval is pending. See the [safety handoff](docs/safety_dpo_smoke_test.md).
 
 Input is conversational JSONL with `prompt`, `chosen`, and `rejected` message
 lists. The full multi-turn prompt is preserved, with one assistant reply on each
