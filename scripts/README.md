@@ -158,9 +158,12 @@ clinical/factual approval; the small dataset remains a pipeline pilot.
 
 All 86 safety cases now have complete candidates: 79 assistant-screened pilot
 pairs and seven full pairs held for review. The canonical accepted JSON contains
-both partitions; the held pairs are in a separate review-only file. The frozen
-69/17 assignment becomes 65 training / 14 validation exports after screening,
-without reshuffling. Original source train/test labels are provenance only.
+all three partitions; the held pairs are in a separate review-only file. The grouped
+57/12/17 train/validation/test assignment puts every review-hold group in test and
+exports 57 training / 12 validation pairs; test pairs are never exported. Original
+source train/test labels are provenance only. `scripts/export_final_splits.py` then
+merges these with the New partitions into `data/sft_safety_final/` and
+`data/dpo_safety_final/`, each with `train.jsonl`, `validation.jsonl`, and `test.json`.
 
 ```bash
 .venv/bin/python scripts/export_safety_prefs.py

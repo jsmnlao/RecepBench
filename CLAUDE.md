@@ -26,9 +26,11 @@ alignment study comparing training methods on two target models
   final assistant prefix. Do not flatten history into one user turn or apply the template twice.
 - DPO accepts `--validation-data` for an explicit disjoint validation JSONL file; this
   preserves saved partitions instead of applying the default internal 90/10 split.
-- Safety preferences use the whole 86-case source pool with a saved grouped 80/20
-  assignment. Original safety source splits are provenance only. Export accepted
-  pairs by partition; full drafts held for review stay out of training and validation.
+- Safety preferences use the whole 86-case source pool with a saved grouped 57/12/17
+  train/validation/test assignment. Original safety source splits are provenance only.
+  Export accepted pairs by partition; review holds and test cases never enter training
+  or validation. Final splits: `data/{sft,dpo}_safety_final/` (`train.jsonl`,
+  `validation.jsonl`, shared `test.json` for the benchmark).
 - DPO quantizes the base once, then clones a frozen 4-bit reference before adding policy LoRA.
   It does not depend on SFT output. LoRA is rank 16, scale 2.0 (alpha 32), dropout 0.05.
 - Verify with `.venv/bin/python -m pytest -q`; native MLX tests use an offline tiny Qwen3.5

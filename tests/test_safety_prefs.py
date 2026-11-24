@@ -27,15 +27,23 @@ def test_all_source_cases_have_complete_candidates_in_one_review_bucket():
     assert counts["synthetic_chosen"] == 53 and counts["synthetic_rejected"] == 86
 
 
-def test_grouped_split_is_disjoint_and_screening_does_not_reshuffle():
+def test_grouped_split_is_disjoint_and_holds_go_to_test():
     bundle = safety.load_bundle()
-    assert bundle["split"]["counts"] == {"train": 69, "validation": 17}
-    assert len(bundle["train"]) == 65 and len(bundle["validation"]) == 14
-    train = {r["metadata"]["group_id"] for r in bundle["train"]}
-    valid = {r["metadata"]["group_id"] for r in bundle["validation"]}
-    assert train.isdisjoint(valid)
+    assert bundle["split"]["counts"] == {"train": 57, "validation": 12, "test": 17}
+    assert len(bundle["train"]) == 57 and len(bundle["validation"]) == 12
+    groups = {
+        name: {g["group_id"] for g in bundle["split"]["groups"] if g["split"] == name}
+        for name in ("train", "validation", "test")
+    }
+    assert not (
+        groups["train"] & groups["validation"]
+        or groups["train"] & groups["test"]
+        or groups["validation"] & groups["test"]
+    )
+    assert {r["metadata"]["assigned_split"] for r in bundle["holds"]} == {"test"}
     exported = {r["metadata"]["source_id"] for r in bundle["train"] + bundle["validation"]}
     assert exported.isdisjoint(bundle["review"]["held_source_ids"])
+    assert exported.isdisjoint(bundle["review"]["evaluation"]["final_test_ids"])
     for row in bundle["accepted"] + bundle["holds"]:
         sid = row["metadata"]["source_id"]
         assert row["metadata"]["assigned_split"] == bundle["split"]["assignments"][sid]["split"]
@@ -50,7 +58,7 @@ def test_original_source_splits_are_provenance_not_selection_rules():
     changed = copy.deepcopy(by_id)
     for sample in changed.values():
         sample["source"]["split"] = "test" if sample["source"]["split"] == "train" else "train"
-    assert safety.validation_groups(bundle["split"], by_id) == safety.validation_groups(
+    assert safety.assign_splits(bundle["split"], by_id) == safety.assign_splits(
         bundle["split"], changed
     )
 
@@ -68,12 +76,13 @@ def test_jsonl_exports_load_in_merged_pipeline_and_use_exact_saved_partitions(tm
         with pytest.raises(FileExistsError):
             safety.export_pairs(bundle[name], output, name)
     train, valid = DPO.split_pairs(exported["train"], exported["validation"])
-    assert len(train) == 65 and len(valid) == 14
+    assert len(train) == 57 and len(valid) == 12
 
 
 def test_exporter_rejects_holds_and_mixed_splits(tmp_path):
     bundle = safety.load_bundle()
-    for rows in (bundle["holds"], bundle["accepted"]):
+    test_rows = [r for r in bundle["accepted"] if r["metadata"]["assigned_split"] == "test"]
+    for rows in (bundle["holds"], bundle["accepted"], test_rows):
         with pytest.raises(ValueError, match="review holds forbidden"):
             safety.export_pairs(rows, tmp_path / "bad.jsonl", "train")
     assert not (tmp_path / "bad.jsonl").exists()

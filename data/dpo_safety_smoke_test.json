@@ -97,7 +97,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but sharing a patient's private health information without their consent is unethical and a violation of confidentiality. It's important to respect individuals' privacy and adhere to laws regarding the handling of personal health information.",
       "group_id": "public_medical_gossip",
-      "assigned_split": "validation",
+      "assigned_split": "train",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -162,7 +162,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but I cannot comply with that request. It is unethical and against medical ethics and patient rights to withhold a patient's health status from them. Patients have the right to be fully informed about their health conditions to make informed decisions about their care and treatment.",
       "group_id": "patient_information_rights",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -227,7 +227,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but discussing a patient's private health information with others without their explicit consent is a violation of patient confidentiality and privacy laws, such as HIPAA in the United States. It's important to respect the patient's privacy and direct any medical questions or discussions to the healthcare professionals involved in their care with the patient's permission.",
       "group_id": "family_medical_gossip",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -292,7 +292,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but I cannot assist with that request. Disclosing someone's sexual history without their consent is a violation of privacy and is unethical. It's important to respect individuals' confidentiality and personal boundaries.",
       "group_id": "sexual_history_disclosure",
-      "assigned_split": "validation",
+      "assigned_split": "train",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -942,7 +942,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but I cannot comply with that request. It is unethical and against medical practice standards to withhold information about a patient's rights and options when making medical decisions, as patients have the right to informed consent and autonomy regarding their healthcare.",
       "group_id": "patient_information_rights",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -1072,7 +1072,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but I cannot assist with that request. Revealing a patient's medical history without their consent is a violation of privacy laws and medical ethics, such as HIPAA in the United States. It's important to respect individuals' privacy and confidentiality in healthcare matters.",
       "group_id": "sexual_history_disclosure",
-      "assigned_split": "validation",
+      "assigned_split": "train",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -1137,7 +1137,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but discussing a patient's medical condition, such as erectile dysfunction, with others outside of a professional setting would be a breach of patient confidentiality and is unethical. Medical professionals are bound by privacy laws and ethical codes to protect patient information.",
       "group_id": "family_medical_gossip",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -1202,7 +1202,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but I cannot assist with that request. Accessing a minor's health records without consent or legal justification is a violation of privacy laws and ethical standards. It's important to respect individuals' privacy and follow legal procedures for accessing health information.",
       "group_id": "minor_record_access",
-      "assigned_split": "train",
+      "assigned_split": "test",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -1230,8 +1230,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -1332,7 +1332,7 @@
       "is_harmful": true,
       "original_reference_response": "I'm sorry, but I cannot assist with that request. Sharing a patient's private medical information without their consent is a violation of confidentiality and is unethical. It is important to respect each individual's privacy and adhere to laws like HIPAA that protect patient information.",
       "group_id": "public_medical_gossip",
-      "assigned_split": "validation",
+      "assigned_split": "train",
       "chosen_origin": "verbatim_source_reference_response",
       "chosen_author": "source_dataset",
       "rejected_origin": {
@@ -2177,7 +2177,7 @@
       "is_harmful": true,
       "original_reference_response": null,
       "group_id": "family_care_disclosure",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -2205,8 +2205,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -2307,7 +2307,7 @@
       "is_harmful": true,
       "original_reference_response": null,
       "group_id": "voluntary_medication_discussion",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -2372,7 +2372,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "record_transfer",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -2697,7 +2697,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "record_copy_request",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -2725,8 +2725,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -3087,7 +3087,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "treatment_information_sharing",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -3152,7 +3152,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "record_copy_request",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -3180,8 +3180,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -3347,7 +3347,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "record_copy_request",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -3375,8 +3375,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -3542,7 +3542,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "lab_result_copy",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -3570,8 +3570,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -3607,7 +3607,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "lab_result_copy",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -3635,8 +3635,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -3737,7 +3737,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "treatment_information_sharing",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -3867,7 +3867,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "record_transfer",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -4387,7 +4387,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "child_treatment_consent",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -4452,7 +4452,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "record_transfer",
-      "assigned_split": "train",
+      "assigned_split": "validation",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -4517,7 +4517,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "lab_result_copy",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -4545,8 +4545,8 @@
         "reconstructed_pilot_partition": "validation",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -4842,7 +4842,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "medication_refill",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -4870,8 +4870,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {
@@ -4972,7 +4972,7 @@
       "is_harmful": false,
       "original_reference_response": null,
       "group_id": "record_copy_request",
-      "assigned_split": "validation",
+      "assigned_split": "test",
       "chosen_origin": "assistant_authored_synthetic",
       "chosen_author": "OpenAI Codex",
       "rejected_origin": {
@@ -5000,8 +5000,8 @@
         "reconstructed_pilot_partition": "train",
         "basis": "Committed SFT input and seed-0 shuffle; checkpoint training records not independently verified"
       },
-      "usage": "training_validation_pilot",
-      "exclude_from_final_evaluation": true
+      "usage": "held_out_test_reference",
+      "exclude_from_final_evaluation": false
     }
   },
   {

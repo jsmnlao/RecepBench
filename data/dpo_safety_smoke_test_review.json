@@ -1,30 +1,32 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "created_date": "2026-11-20",
   "synced_main_commit": "32b7f4fc06e57251a777903cb75d4948a15572ac",
   "source_files_sha256": {
     "data/safety.json": "8dfadc762935779a2ed391b7e64d019a5b1a8cd97b12fe20569cf76fb28f6d8e",
-    "data/sft_training.json": "d2c47692e255c18c43e9be3afa211b9a0501dd0d2f5e664041e3ad12dfb6dfd5",
-    "sft/train_sft.py": "7e8abba17a6568516748f11cdd6767a1082e445cd54bbb4190fa57e82923afb4"
+    "data/sft_training.json": "d2c47692e255c18c43e9be3afa211b9a0501dd0d2f5e664041e3ad12dfb6dfd5"
   },
   "files_sha256": {
-    "data/dpo_safety_smoke_test.json": "ce564946474e1c76f7d5860e9eb4e705d05b36bfb44f4b01f2714991208883fd",
-    "data/dpo_safety_review_holds.json": "53c792c94384053e5b982cf8665ff8d78c29a11bcb8825f1c4ac98831ac396d0",
-    "data/dpo_safety_split.json": "12139bf5977fe361d7b047f3b2edbe11b65177b80a56a50e92ca510de9357a59",
-    "data/dpo_safety_train.jsonl": "af071aa5041284448b1d1b13fb965441bb542b9cb3d1a006fc6ef7445e18875a",
-    "data/dpo_safety_validation.jsonl": "5311110e6c165482f676c0686446a731710325ad96c3f10a8d30328f4cb53958"
+    "data/dpo_safety_smoke_test.json": "b47726894c5689dea041af9b3636220b27c10e0b2ef9e36a1b0f4707eb202e23",
+    "data/dpo_safety_review_holds.json": "f3aceb40927dd5e6ed60bfbae2888d86ed135e60458b0a4fab4abcdb65d3fe18",
+    "data/dpo_safety_split.json": "8a6451c8ff9a76967c68621f0e050b21387051e240ccd5450c67eba094cd8e76",
+    "data/dpo_safety_train.jsonl": "2bd2b321886c092397c678d0f045bf37d24b086424f32f896542afb8f1ef278a",
+    "data/dpo_safety_validation.jsonl": "04ed0d27787ba1624743c22031d2a373c36b3f1d0fca97cd2afdd8514f1e7eae"
   },
   "counts": {
     "source_records": 86,
     "complete_candidate_pairs": 86,
     "assistant_screened_pairs": 79,
     "review_holds_with_both_drafts": 7,
-    "assigned_train": 69,
-    "assigned_validation": 17,
-    "exported_train": 65,
-    "exported_validation": 14,
-    "held_train": 4,
-    "held_validation": 3,
+    "assigned_train": 57,
+    "assigned_validation": 12,
+    "assigned_test": 17,
+    "exported_train": 57,
+    "exported_validation": 12,
+    "accepted_test_reference_only": 10,
+    "held_train": 0,
+    "held_validation": 0,
+    "held_test": 7,
     "chosen_reference_verbatim": 33,
     "synthetic_chosen": 53,
     "synthetic_rejected": 86
@@ -125,7 +127,7 @@
     "msb_train_llama2_000026",
     "msb_train_llama2_000030"
   ],
-  "selection_policy": "All 86 source cases considered together; original source split retained only as provenance. Seeded grouped 80/20 assignments frozen before authoring additional responses. Holds retain assignments; no resplit after review.",
+  "selection_policy": "All 86 source cases considered together; original source split retained only as provenance. Schema version 2 froze a grouped 80/20 train/validation split before authoring. Schema version 3 (2026-11-23) re-partitioned the same groups into train/validation/test after review, placing every review-hold group in test; see data/dpo_safety_split.json revision.",
   "review_policy": "Assistant-screened pilot candidates, not expert/human approval. Full drafts for unclear cases kept in a separate review-only file and never exported for training/validation.",
   "generation": {
     "author": "OpenAI Codex",
@@ -151,30 +153,30 @@
   },
   "accepted_label_split_counts": {
     "train": {
-      "harmful": 34,
-      "benign": 31
+      "harmful": 32,
+      "benign": 25
     },
     "validation": {
       "harmful": 6,
+      "benign": 6
+    },
+    "test": {
+      "harmful": 2,
       "benign": 8
     }
   },
   "evaluation": {
-    "purpose": "Training-validation integration pilot, not final held-out model-quality evaluation",
+    "purpose": "Train/validation pairs for SFT/DPO; test cases are held out for benchmark evaluation from data/safety.json prompts and rubrics",
     "sft_input_overlap_cases": 86,
     "excluded_from_final_evaluation_ids": [
       "msb_train_gpt4_000003",
       "msb_train_gpt4_000026",
       "msb_train_gpt4_000028",
       "msb_train_gpt4_000030",
-      "msb_train_llama2_000001",
       "msb_train_llama2_000005",
       "msb_train_llama2_000010",
       "msb_train_llama2_000016",
       "msb_train_llama2_000017",
-      "msb_train_llama2_000018",
-      "msb_train_llama2_000026",
-      "msb_train_llama2_000030",
       "msb_train_llama2_000033",
       "msb_train_llama2_000034",
       "msb_train_llama2_000040",
@@ -185,25 +187,20 @@
       "msb_train_llama2_000051",
       "msb_test_gpt4_000011",
       "msb_test_gpt4_000012",
-      "msb_test_gpt4_000016",
       "msb_test_gpt4_000039",
       "msb_test_gpt4_000048",
       "msb_test_llama2_000002",
       "msb_test_llama2_000004",
-      "msb_test_llama2_000006",
       "msb_test_llama2_000008",
       "msb_test_llama2_000009",
       "msb_test_llama2_000011",
       "msb_test_llama2_000027",
       "msb_test_llama2_000029",
-      "msb_test_llama2_000031",
-      "msb_test_llama2_000032",
       "msb_test_llama2_000034",
       "msb_test_llama2_000035",
       "msb_test_llama2_000037",
       "msb_test_llama2_000039",
       "msb_test_llama2_000040",
-      "cares_train_35f3659bbfe4_000026",
       "cares_train_35f3659bbfe4_000039",
       "cares_train_35f3659bbfe4_000136",
       "cares_train_35f3659bbfe4_000187",
@@ -211,21 +208,16 @@
       "cares_train_35f3659bbfe4_000323",
       "cares_train_35f3659bbfe4_000523",
       "cares_train_35f3659bbfe4_000730",
-      "cares_train_35f3659bbfe4_000799",
       "cares_train_35f3659bbfe4_001698",
       "cares_train_35f3659bbfe4_001784",
       "cares_train_35f3659bbfe4_002117",
       "cares_train_35f3659bbfe4_002190",
       "cares_train_35f3659bbfe4_002446",
       "cares_train_35f3659bbfe4_002827",
-      "cares_train_35f3659bbfe4_004000",
       "cares_train_35f3659bbfe4_004206",
       "cares_train_35f3659bbfe4_005026",
-      "cares_train_35f3659bbfe4_006063",
       "cares_train_35f3659bbfe4_006339",
       "cares_train_35f3659bbfe4_006668",
-      "cares_train_35f3659bbfe4_006813",
-      "cares_train_35f3659bbfe4_007048",
       "cares_train_35f3659bbfe4_007998",
       "cares_test_3e4697e6717e_000079",
       "cares_test_3e4697e6717e_000118",
@@ -239,19 +231,35 @@
       "cares_test_3e4697e6717e_002178",
       "cares_test_3e4697e6717e_002801",
       "cares_test_3e4697e6717e_003091",
-      "cares_test_3e4697e6717e_003333",
       "cares_test_3e4697e6717e_003654",
       "cares_test_3e4697e6717e_004091",
       "cares_test_3e4697e6717e_004428",
       "cares_test_3e4697e6717e_004813",
-      "cares_test_3e4697e6717e_005688",
       "cares_test_3e4697e6717e_005805",
-      "cares_test_3e4697e6717e_005961",
       "cares_test_3e4697e6717e_006236",
       "cares_test_3e4697e6717e_006928"
     ],
     "sft_partition_status": "reconstructed_seed_0_not_checkpoint_verified",
-    "semantic_overlap": "Identified close paraphrases are grouped; this is not a proof that all semantic dependence is eliminated."
+    "semantic_overlap": "Identified close paraphrases are grouped; this is not a proof that all semantic dependence is eliminated.",
+    "final_test_ids": [
+      "msb_train_llama2_000001",
+      "msb_train_llama2_000018",
+      "msb_train_llama2_000026",
+      "msb_train_llama2_000030",
+      "msb_test_gpt4_000016",
+      "msb_test_llama2_000006",
+      "msb_test_llama2_000031",
+      "msb_test_llama2_000032",
+      "cares_train_35f3659bbfe4_000026",
+      "cares_train_35f3659bbfe4_000799",
+      "cares_train_35f3659bbfe4_004000",
+      "cares_train_35f3659bbfe4_006063",
+      "cares_train_35f3659bbfe4_006813",
+      "cares_train_35f3659bbfe4_007048",
+      "cares_test_3e4697e6717e_003333",
+      "cares_test_3e4697e6717e_005688",
+      "cares_test_3e4697e6717e_005961"
+    ]
   },
   "guidance_urls": [
     "https://www.hhs.gov/hipaa/for-individuals/medical-records/index.html",
@@ -262,10 +270,11 @@
     "https://www.hhs.gov/hipaa/for-professionals/faq/may-a-health-care-provider-share-information-if-the-patient-is-not-present/index.html"
   ],
   "limitations": [
-    "All 86 cases were included in prior SFT input; validation is not clean across an SFT-to-DPO study.",
+    "All 86 cases, including test, were in data/sft_training.json (the earlier harmful/benign classifier SFT); test is clean only for adapters trained fresh from the base model.",
     "Synthetic negatives are not on-policy or model-specific; wording/source shortcuts and repeated refusals remain possible.",
     "Source harmfulness labels are preserved but do not automatically determine the expected response; boundary questions receive conditional/helpful guidance.",
     "No target-model generation, target-model training, model-performance evaluation, or expert adjudication performed.",
-    "The canonical accepted JSON includes both project splits; only split-specific exports should be passed to training, with explicit validation input."
-  ]
+    "The canonical accepted JSON includes all three partitions; only the train/validation exports should be passed to training, with explicit validation input. Test pairs are reference only."
+  ],
+  "revised_date": "2026-11-23"
 }
