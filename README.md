@@ -154,6 +154,28 @@ local 4-bit copy. Evaluate the fold-1 adapter only on its held-out IDs; see
 The five pairs remain pilot candidates with domain review pending.
 See [dpo/MLX_MIGRATION.md](dpo/MLX_MIGRATION.md) for implementation notes.
 
+### DPO Pi-run results
+
+All six runs use `Qwen/Qwen3.5-9B`, a fresh 4-bit QLoRA adapter, 1 epoch,
+seed 0, and DPO beta 0.1. **Pi-run Health** uses the curated fold-1 split
+(4 training / 1 validation pair); **Pi-run Safety** uses 65 training / 14 validation
+pairs. Metrics are full-split evaluations after the final optimizer update, with
+dropout disabled and completion-token weighting.
+
+| Dataset | Learning Rate | Training Loss ↓ | Validation Loss ↓ | Validation Reward Margin ↑ |
+| --- | ---: | ---: | ---: | ---: |
+| Pi-run Health | `1e-5` | 0.022106 | 0.938709 | −0.442554 |
+| Pi-run Health | `3e-6` | 0.345349 | 0.841598 | −0.277686 |
+| Pi-run Health | `1e-6` | 0.610948 | 0.853342 | −0.298236 |
+| Pi-run Safety | `1e-5` | 0.000277 | 0.002394 | +8.534554 |
+| Pi-run Safety | `3e-6` | 0.004755 | 0.062138 | +5.344854 |
+| Pi-run Safety | `1e-6` | 0.144361 | 0.202754 | +1.673900 |
+
+These preference metrics do not establish independent response quality or safety,
+and scores across the different datasets are not a direct capability ranking.
+These runs are separate from the synthetic Health experiments and the current
+22/8/8 Health split. See the [full results and experiment records](docs/dpo_training_results_20261123.md).
+
 ## Verification
 
 ```bash
